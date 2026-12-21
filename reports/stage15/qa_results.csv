@@ -1,0 +1,16 @@
+#,area,test,expected,actual,result
+1,Duplicate removal,"raw rows - distinct raw order_ids = 3,702; fact_orders has one row per order_id",3702 and unique,3702 and unique,PASS
+2,UTC-to-IST conversion,legacy_pos time = raw UTC + 5h30m; app time unchanged (rows that differ),0 and 0,"0 of 94,603 and 0",PASS
+3,Midnight boundary,night = IST hour 0-3 on every order (mismatches); legacy rows the raw UTC hour would mislabel,0 mismatches,"0 mismatches; 15,484 legacy rows avoided",PASS
+4,City mappings,order city = its store's city; number of canonical cities,0 and 4,0 and 4,PASS
+5,Refund reconciliation,"10,005 refunds, none orphaned, same slot/city/week as original; ledger = orders = raw refund rows","10005, 0, 0, amounts equal","10005, 0, 0, ₹3,374,553.45 / ₹3,374,553.45 / ₹3,374,553.45",PASS
+6,Delivered-order filtering,distinct DELIVERED non-test order_ids in raw = rows in fact_orders,316981,"raw 316,981 vs model 316,981",PASS
+7,Test-order exclusion,test orders left in the model; unique test orders in raw,0 and 900,0 and 900,PASS
+8,Financial calculations,"net revenue and CM recomputed for all 316,981 orders from cost_sheet.json; largest difference (₹)",< 0.01; night CM/order −24.36,0.000000; -24.36,PASS
+9,Zero-order store-night costs,"calendar = night stores x 56 nights; cost pool = 896 x ₹2,300; all cost reaches the P&L","896; ₹20,60,800","896 (16 x 56), 0 zero-order nights; ₹2,060,800 pool, ₹2,060,800 allocated",PASS
+10,SQL/Python reconciliation,Stage 5 values where SQL and Python agree,32 of 32,32 of 32,PASS
+11,Experiment assignment integrity,"one row per customer, 2 groups; night fee matches group (wrong fees)","42000 unique, 2 groups, 0","42000 rows/42000 customers, 2 groups {'free_delivery': 21098, 'control': 20902}, 0",PASS
+12,Statistical calculations,night orders per assigned user: lift and Welch 95% CI recomputed vs Stage 6,"lift 0.1485, diff 0.0966","lift 0.1485, diff 0.0966 (CI 0.0670 to 0.1262)",PASS
+13,Dashboard metrics,"dashboard KPIs (all cities, weeks 9-16) = audit values","29,343 orders; -24.36; 795 of 896","29,343 orders; -24.36; 795 of 896",PASS
+14,Forecast validation,chosen method has the lowest backtest WAPE; Stage 10 baseline = Stage 8 forecast,"Average of last 7 nights; 14,152; −3,81,421","Average of last 7 nights (7.27%, chosen=True); 14,152 = 14,152; -381,421 = -381,421",PASS
+15,Report consistency,"5 key numbers, recomputed here, appear in README.md and the CFO memo",0 missing,0 missing ,PASS

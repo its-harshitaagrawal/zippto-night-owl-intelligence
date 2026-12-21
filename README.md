@@ -10,7 +10,7 @@ Zippto, a 10-minute grocery app, launched night delivery (00:00–04:00 IST) in 
 
 ## Answer in one paragraph
 
-Night delivery, as run today, **loses money**: −₹24.36 contribution margin per night order against +₹94.88 per day order, −₹7,14,893 in 8 weeks, and 795 of 896 store-nights in the red. Each night order is profitable on its own. The loss comes from the fixed ₹2,300 cost of keeping a store open: a store needs about 49–51 orders a night, and the average store-night got 32.7. Free delivery raised night orders per customer by **14.9%** (95% CI 10.4%–19.7%), but did not bring in new night customers. The lift faded to about zero by week 16, and it would need a 71.75% lift to pay for itself. The recommendation ([CFO memo](docs/cfo_memo.md)): stop blanket free night delivery, keep Bengaluru, pilot 3 stores instead of 4 in Mumbai, and pause Gurugram and Hyderabad. That moves the expected next-4-week result from −₹3,81,421 to +₹81,663. Only the free-delivery part is backed by the experiment; the store changes are untested and need a pilot.
+Night delivery, as run today, **loses money**: −₹24.36 contribution margin per night order against +₹94.88 per day order, −₹7,14,893 in 8 weeks, and 795 of 896 store-nights in the red. Each night order is profitable on its own. The loss comes from the fixed ₹2,300 cost of keeping a store open: a store needs about 49–51 orders a night, and the average store-night got 32.7. Free delivery raised night orders per customer by **14.9%** (95% CI 10.4%–19.7%), but did not bring in new night customers. The lift faded to about zero by week 16, and it would need a 71.75% lift to pay for itself. The recommendation ([CFO memo](docs/cfo_memo.md)): stop blanket free night delivery (a measured saving of ₹1,58,645 over 4 weeks), keep Bengaluru, pilot 3 stores instead of 4 in Mumbai, and pause Gurugram and Hyderabad. That moves the expected next-4-week result from −₹3,81,421 to +₹81,663. Only the free-delivery part is backed by the experiment; the store changes are untested and need a pilot.
 
 ## What is in this repository
 
@@ -29,6 +29,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | 11. CFO memo | The recommendation, evidence and risks on one page | `docs/cfo_memo.md` |
 | 12. AI judgment | How AI was used, how its work was checked, and real mistakes it made | `docs/ai_judgment.md`, `src/spot_check.py` |
 | 14. Report | Cover-to-appendix PDF report of the whole project | `reports/zippto_night_owl_report.pdf` |
+| 15. QA audit | The 15 final checks, re-tested from the raw files; all pass | `src/qa_audit.py`, `docs/qa_checklist.md`, `reports/stage15/qa_results.csv` |
 
 ![Executive scorecard](docs/screenshots/11_executive_scorecard.png)
 
@@ -42,7 +43,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 
 ## How the results were checked
 
-- **112 automated tests** (`tests/`), covering cleaning rules, the model, every stage's outputs and every dashboard page.
+- **113 automated tests** (`tests/`), covering cleaning rules, the model, every stage's outputs, every dashboard page and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
 - **Pandas vs SQL**: key numbers are computed twice, once in Python and once in a separate DuckDB SQL file, and must match exactly.
 - **Reconciliations**: raw rows, cost pools and scenario baselines must add up across stages.
 - **Re-run on a second machine**: every stage was run on the analyst's own PC with the pinned versions and produced identical output.
@@ -75,6 +76,7 @@ python src/experiment_analysis.py
 python src/customer_analysis.py
 python src/forecast_demand.py
 python src/decision_engine.py
+python src/qa_audit.py
 python -m pytest
 streamlit run dashboard/app.py
 ```
