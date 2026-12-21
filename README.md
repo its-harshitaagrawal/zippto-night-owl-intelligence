@@ -52,7 +52,7 @@ Details, and the limits of these checks, are in [docs/ai_judgment.md](docs/ai_ju
 Requirements: Python 3.13 and the pinned packages in `requirements.txt`. The commands below are for Windows PowerShell; on macOS or Linux use `source .venv/bin/activate` and forward slashes.
 
 ```powershell
-git clone https://github.com/<your-username>/zippto-night-owl-intelligence.git
+git clone https://github.com/its-harshitaagrawal/zippto-night-owl-intelligence.git
 cd zippto-night-owl-intelligence
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
