@@ -1,0 +1,145 @@
+city,fold,method,test_week,actual,forecast,low,high,inside
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of all nights,1,1230.0,1306.5,1215.3900246255544,1397.6099753744456,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of all nights,2,1217.0,1306.5,1215.3900246255544,1397.6099753744456,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of all nights,3,1174.0,1306.5,1215.3900246255544,1397.6099753744456,False
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of all nights,4,1223.0,1306.5,1215.3900246255544,1397.6099753744456,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,1,1230.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,2,1217.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,3,1174.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,4,1223.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,1,1230.0,1220.9999999999998,1105.7539841019595,1336.24601589804,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,2,1217.0,1220.9999999999998,1105.7539841019595,1336.24601589804,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,3,1174.0,1220.9999999999998,1105.7539841019595,1336.24601589804,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,4,1223.0,1220.9999999999998,1105.7539841019595,1336.24601589804,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Straight-line trend,1,1230.0,1192.4482758620693,1101.3383004876237,1283.558251236515,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Straight-line trend,2,1217.0,1146.8275862068974,1055.7176108324518,1237.937561581343,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Straight-line trend,3,1174.0,1101.2068965517249,1010.0969211772792,1192.3168719261705,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Straight-line trend,4,1223.0,1055.5862068965525,964.4762315221069,1146.6961822709982,False
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,1,1230.0,1246.0215922214168,1141.3355335456245,1350.707650897209,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,2,1217.0,1246.0215922214168,1141.3355335456245,1350.707650897209,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,3,1174.0,1246.0215922214168,1141.3355335456245,1350.707650897209,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,4,1223.0,1246.0215922214168,1141.3355335456245,1350.707650897209,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,1,1230.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,2,1217.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,3,1174.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,4,1223.0,1268.5000000000002,1168.694022547352,1368.3059774526484,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of all nights,1,1174.0,1278.8333333333333,1200.4692846576472,1357.1973820090193,False
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of all nights,2,1223.0,1278.8333333333333,1200.4692846576472,1357.1973820090193,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,1,1174.0,1223.4999999999998,1134.6435209182746,1312.356479081725,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,2,1223.0,1223.4999999999998,1134.6435209182746,1312.356479081725,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,1,1174.0,1217.0,1114.3973757658473,1319.6026242341527,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,2,1223.0,1217.0,1114.3973757658473,1319.6026242341527,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Straight-line trend,1,1174.0,1166.950463225563,1088.5864145498772,1245.3145119012488,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Straight-line trend,2,1223.0,1134.9839289090567,1056.6198802333706,1213.3479775847427,False
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,1,1174.0,1230.1248915927997,1138.105275951187,1322.1445072344125,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,2,1223.0,1230.1248915927997,1138.105275951187,1322.1445072344125,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,1,1174.0,1223.5,1134.6435209182748,1312.3564790817252,True
+Bengaluru,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,2,1223.0,1223.5,1134.6435209182748,1312.3564790817252,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of all nights,1,632.0,668.0,628.5656471077033,707.4343528922967,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of all nights,2,654.0,668.0,628.5656471077033,707.4343528922967,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of all nights,3,662.0,668.0,628.5656471077033,707.4343528922967,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of all nights,4,619.0,668.0,628.5656471077033,707.4343528922967,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,1,632.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,2,654.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,3,662.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,4,619.0,671.5,628.30183076054,714.69816923946,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,1,632.0,657.0000000000001,607.1190507221977,706.8809492778025,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,2,654.0,657.0000000000001,607.1190507221977,706.8809492778025,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,3,662.0,657.0000000000001,607.1190507221977,706.8809492778025,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,4,619.0,657.0000000000001,607.1190507221977,706.8809492778025,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Straight-line trend,1,632.0,687.4444444444442,648.0100915521475,726.878797336741,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Straight-line trend,2,654.0,695.2222222222221,655.7878693299253,734.6565751145188,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Straight-line trend,3,662.0,702.9999999999999,663.5656471077032,742.4343528922966,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Straight-line trend,4,619.0,710.7777777777776,671.3434248854809,750.2121306700743,False
+Gurugram,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,1,632.0,670.1943351357397,614.0191576376875,726.3695126337919,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,2,654.0,670.1943351357397,614.0191576376875,726.3695126337919,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,3,662.0,670.1943351357397,614.0191576376875,726.3695126337919,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,4,619.0,670.1943351357397,614.0191576376875,726.3695126337919,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,1,632.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,2,654.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,3,662.0,671.5,628.30183076054,714.69816923946,True
+Gurugram,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,4,619.0,671.5,628.30183076054,714.69816923946,False
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of all nights,1,662.0,659.6666666666667,616.3876891625602,702.9456441707733,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of all nights,2,619.0,659.6666666666667,616.3876891625602,702.9456441707733,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,1,662.0,643.0000000000001,593.9262522258466,692.0737477741536,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,2,619.0,643.0000000000001,593.9262522258466,692.0737477741536,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,1,662.0,654.0,597.3345170248973,710.6654829751027,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,2,619.0,654.0,597.3345170248973,710.6654829751027,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Straight-line trend,1,662.0,650.6615617318968,607.3825842277902,693.9405392360034,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Straight-line trend,2,619.0,648.0886746076765,604.8096971035699,691.3676521117831,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,1,662.0,639.8550796623707,581.8942183459777,697.8159409787637,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,2,619.0,639.8550796623707,581.8942183459777,697.8159409787637,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,1,662.0,643.0,593.9262522258465,692.0737477741535,True
+Gurugram,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,2,619.0,643.0,593.9262522258465,692.0737477741535,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of all nights,1,614.0,652.4999999999999,580.5077380517162,724.4922619482836,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of all nights,2,629.0,652.4999999999999,580.5077380517162,724.4922619482836,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of all nights,3,623.0,652.4999999999999,580.5077380517162,724.4922619482836,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of all nights,4,585.0,652.4999999999999,580.5077380517162,724.4922619482836,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,1,614.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,2,629.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,3,623.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,4,585.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,1,614.0,608.0000000000001,516.9361913343811,699.0638086656191,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,2,629.0,608.0000000000001,516.9361913343811,699.0638086656191,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,3,623.0,608.0000000000001,516.9361913343811,699.0638086656191,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,4,585.0,608.0000000000001,516.9361913343811,699.0638086656191,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Straight-line trend,1,614.0,586.6570881226055,514.6648261743218,658.6493500708892,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Straight-line trend,2,629.0,560.3199233716477,488.327661423364,632.3121853199315,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Straight-line trend,3,623.0,533.9827586206898,461.99049667240604,605.9750205689735,False
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Straight-line trend,4,585.0,507.645593869732,435.6533319214483,579.6378558180157,False
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,1,614.0,606.2618837064269,522.4953630692447,690.0284043436092,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,2,629.0,606.2618837064269,522.4953630692447,690.0284043436092,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,3,623.0,606.2618837064269,522.4953630692447,690.0284043436092,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,4,585.0,606.2618837064269,522.4953630692447,690.0284043436092,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,1,614.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,2,629.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,3,623.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,4,585.0,632.0000000000001,553.1364283302084,710.8635716697918,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of all nights,1,623.0,642.1666666666667,586.567668016256,697.7656653170775,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of all nights,2,585.0,642.1666666666667,586.567668016256,697.7656653170775,False
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,1,623.0,621.5000000000001,558.4566613257704,684.5433386742299,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,2,585.0,621.5000000000001,558.4566613257704,684.5433386742299,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,1,623.0,629.0000000000001,556.2038228916415,701.7961771083587,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,2,585.0,629.0000000000001,556.2038228916415,701.7961771083587,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Straight-line trend,1,623.0,591.1238419360943,535.5248432856836,646.7228405865051,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Straight-line trend,2,585.0,576.5401777273592,520.9411790769484,632.1391763777699,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,1,623.0,622.1337611697826,557.6861669878273,686.5813553517379,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,2,585.0,622.1337611697826,557.6861669878273,686.5813553517379,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,1,623.0,621.5,558.4566613257703,684.5433386742297,True
+Hyderabad,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,2,585.0,621.5,558.4566613257703,684.5433386742297,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of all nights,1,1062.0,1138.75,1063.682607695383,1213.817392304617,False
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of all nights,2,1137.0,1138.75,1063.682607695383,1213.817392304617,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of all nights,3,1108.0,1138.75,1063.682607695383,1213.817392304617,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of all nights,4,1111.0,1138.75,1063.682607695383,1213.817392304617,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,1,1062.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,2,1137.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,3,1108.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 14 nights,4,1111.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,1,1062.0,1074.0,979.0464249232057,1168.9535750767943,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,2,1137.0,1074.0,979.0464249232057,1168.9535750767943,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,3,1108.0,1074.0,979.0464249232057,1168.9535750767943,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Average of last 7 nights,4,1111.0,1074.0,979.0464249232057,1168.9535750767943,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Straight-line trend,1,1062.0,1036.800766283525,961.733373978908,1111.868158588142,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Straight-line trend,2,1137.0,996.0210727969352,920.9536804923182,1071.0884651015522,False
+Mumbai,"A: learn weeks 9-12, predict 13-16",Straight-line trend,3,1108.0,955.2413793103451,880.1739870057281,1030.308771614962,False
+Mumbai,"A: learn weeks 9-12, predict 13-16",Straight-line trend,4,1111.0,914.4616858237553,839.3942935191383,989.5290781283722,False
+Mumbai,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,1,1062.0,1150.476963456964,1024.4386638101648,1276.5152631037633,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,2,1137.0,1150.476963456964,1024.4386638101648,1276.5152631037633,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,3,1108.0,1150.476963456964,1024.4386638101648,1276.5152631037633,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Exponential smoothing,4,1111.0,1150.476963456964,1024.4386638101648,1276.5152631037633,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,1,1062.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,2,1137.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,3,1108.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"A: learn weeks 9-12, predict 13-16",Last 14 nights x weekday pattern,4,1111.0,1103.5,1021.2677918033431,1185.7322081966568,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of all nights,1,1108.0,1125.6666666666667,1065.364341840439,1185.9689914928945,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of all nights,2,1111.0,1125.6666666666667,1065.364341840439,1185.9689914928945,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,1,1108.0,1099.5,1031.1235907274709,1167.8764092725291,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of last 14 nights,2,1111.0,1099.5,1031.1235907274709,1167.8764092725291,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,1,1108.0,1137.0,1058.0457234005705,1215.9542765994295,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Average of last 7 nights,2,1111.0,1137.0,1058.0457234005705,1215.9542765994295,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Straight-line trend,1,1108.0,1060.0739270183406,999.7716021921128,1120.3762518445683,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Straight-line trend,2,1111.0,1041.3331442616757,981.0308194354479,1101.6354690879034,False
+Mumbai,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,1,1108.0,1124.1778592650885,1029.7497410911835,1218.6059774389935,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Exponential smoothing,2,1111.0,1124.1778592650885,1029.7497410911835,1218.6059774389935,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,1,1108.0,1099.5000000000002,1031.123590727471,1167.8764092725294,True
+Mumbai,"B: learn weeks 9-14, predict 15-16",Last 14 nights x weekday pattern,2,1111.0,1099.5000000000002,1031.123590727471,1167.8764092725294,True

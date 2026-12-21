@@ -1,0 +1,18 @@
+# --- Python and tools ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.streamlit/secrets.toml
+
+# --- Data: never published (see data/README.md) ---
+# Raw competition files, and every row-level table built from them.
+data/raw/
+data/processed/
+data/model/
+*.duckdb
+
+# Customer-level outputs (one row per customer). Rebuilt by the scripts.
+reports/stage6/experiment_users.csv
+reports/stage7/customer_table.csv

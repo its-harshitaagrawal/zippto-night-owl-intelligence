@@ -1,0 +1,14 @@
+item,value
+Night orders per assigned user - control,0.6501291742416994
+Night orders per assigned user - free delivery,0.74670584889563
+Extra night orders per assigned user,0.0965766746539306
+"Extra night orders, whole free-delivery group (8 weeks)",2037.574681848628
+Variable margin per night order - control (Rs),59.130053042902354
+Variable margin per night order - free delivery (Rs),34.42863133172528
+Volume effect per assigned user (Rs),5.71058389499404
+Price effect per assigned user (Rs),-18.444696067773425
+Net change in night variable margin per assigned user (Rs),-12.734112172779383
+"Net change, whole free-delivery group, 8 weeks (Rs)",-268664.29862129944
+"Fees given up on free-delivery night orders, 8 weeks (Rs)",393850.0
+Break-even lift in night orders needed to keep margin flat (%),71.74674320676588
+Observed lift in night orders (%),14.854997818945147

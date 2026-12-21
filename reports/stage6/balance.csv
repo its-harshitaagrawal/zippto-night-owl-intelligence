@@ -1,0 +1,7 @@
+check,free_delivery,control,smd,p_value,test
+Group sizes vs a 50/50 split (sample-ratio mismatch),21098,20902,,0.33887923920748797,chi-square goodness of fit
+City mix,Bengaluru 34.4%; Gurugram 17.7%; Hyderabad 17.7%; Mumbai 30.3%,Bengaluru 34.1%; Gurugram 18.2%; Hyderabad 17.8%; Mumbai 29.9%,,0.4924894781041237,chi-square independence
+Pre-launch orders per user (weeks 1-8),3.4076,3.4141,-0.002149467801319628,0.8256813902954211,Welch t-test; |SMD| < 0.1 = balanced
+Pre-launch GMV per user (Rs),1961.7794,1972.9106,-0.006073728251828266,0.5337231001392788,Welch t-test; |SMD| < 0.1 = balanced
+Share ordering before launch,0.8682,0.8577,0.03058358672423253,0.001727862494952777,Welch t-test; |SMD| < 0.1 = balanced
+Days since signup at launch,253.6172,256.5688,-0.02554993072266113,0.008847049709197698,Welch t-test; |SMD| < 0.1 = balanced

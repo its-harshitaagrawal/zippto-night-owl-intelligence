@@ -1,0 +1,5 @@
+city,anova_p_value,lowest_day,lowest_index,highest_day,highest_index,significant_after_bonferroni
+Bengaluru,0.36551045955149297,Thursday,0.9439920556107249,Wednesday,1.0225422045680237,False
+Gurugram,0.6662623995850746,Monday,0.9620156518419546,Friday,1.0328306928803206,False
+Hyderabad,0.008437743525376181,Tuesday,0.9322268326417704,Wednesday,1.1341632088520055,True
+Mumbai,0.28912357532176053,Thursday,0.9712470745570043,Tuesday,1.066421486682269,False

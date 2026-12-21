@@ -1,0 +1,32 @@
+table,column,raw_type_as_stored,recommended_type,key,nullable_in_raw,description,observed_values_or_range,quality_notes
+orders,order_id,text,string,"PK after dedup (not unique in raw)",no,"Order identifier. O+7 digits = real order, O+7 digits+'-R' = refund row for that order, T+7 digits = test order","336,547 distinct over 340,249 rows","3,702 ids appear twice; refund rows link to original via id minus '-R'"
+orders,customer_id,text,string,FK -> customers.customer_id,no,Customer who placed the order,"40,403 distinct (40,402 real + C_TEST_QA)",C_TEST_QA is not in customers.csv (test account)
+orders,store_id,text,string,FK -> stores.store_id,no,Dark store that fulfilled the order,28 stores (S+city code+2 digits),All match stores.csv
+orders,rider_id,text,string,FK -> riders.rider_id,no,Rider who delivered,240 riders (R+city code+3 digits),All match riders.csv; rider city always equals store city
+orders,city,text,category,derived (redundant with store city),no,City as typed by the source system,"13 spellings for 4 cities, incl. trailing spaces","Map to canonical via store_id; 'bengaluru ' and 'hyderabad ' have trailing spaces"
+orders,created_at,text,timestamp with zone,,no,"Order time. app rows = IST with no zone marker; legacy_pos rows = UTC ending in Z","IST range 2026-08-03 06:00:31 to 2026-11-23 05:03:47","Mixed zones; refund rows are stamped exactly 6h after the original order"
+orders,source_system,text,category,,no,System that produced the row,"app 238,025; legacy_pos 102,224",Determines timezone of created_at
+orders,status,text,category,,no,Order outcome,"DELIVERED 321,328; CANCELLED 8,793; REFUNDED 10,128",REFUNDED rows are separate negative transactions not order outcomes
+orders,gmv,text,decimal(10 2),,no,Gross merchandise value in INR before discount,"Real orders 53.51 to 4,088.40; tests = 1.00; refunds -3,166.67 to -24.55",Negative for refund rows
+orders,discount,text,decimal(10 2),,no,Promo discount in INR,0 to 75,= min(15% of GMV 75) when promo used; 0 on refund rows; exceeds GMV on 171 test rows
+orders,delivery_fee,text,decimal(10 2),,no,Delivery fee charged to customer in INR,"0, 15, 25","Day 15; night control 25; night free_delivery 0; refund rows 0"
+orders,promo_code,text,category,,"yes (280,899 empty = no promo)",Promo applied,"SAVE15 (day only), NIGHT15 (night only), empty",Empty means no promo; not a data error
+orders,promised_minutes,text,integer,,no,Delivery time promised,"10 (day), 15 (night)",Refund rows copy the original order's value
+orders,delivered_minutes,text,decimal -> integer,,"yes (18,921 empty)",Actual delivery time,4 to 27 minutes,Empty for all CANCELLED and REFUNDED rows (expected); stored as '9.0'
+orders,is_test,text,boolean,,no,QA test flag,"True 917 / False 339,332",All test rows: customer C_TEST_QA; order_id starts with T; GMV 1.00
+customers,customer_id,text,string,PK,no,Customer identifier,"42,000 unique",
+customers,city,text,category,,no,Home city,"Bengaluru 14,374; Mumbai 12,641; Gurugram 7,527; Hyderabad 7,458",Clean spellings; matches city of every order the customer placed
+customers,signup_date,text,date,,no,Signup date,2025-06-30 to 2026-08-03,"No order before signup; 1,598 customers never ordered"
+stores,store_id,text,string,PK,no,Dark store identifier,28 unique (7 per city),
+stores,city,text,category,,no,Store city,4 cities,Clean
+stores,night_enabled,text,boolean,,no,Store runs 00:00-04:00 IST since launch,"16 True (stores 00-03 in each city), 12 False",Drives the store-night cost calendar
+riders,rider_id,text,string,PK,no,Rider identifier,240 unique (60 per city),
+riders,city,text,category,,no,Rider city,4 cities,Clean
+experiment_assignment,customer_id,text,string,PK and FK -> customers.customer_id,no,Assigned customer,"42,000 unique (all customers, one row each)",No duplicates or missing customers
+experiment_assignment,experiment_group,text,category,,no,Night free-delivery experiment arm,"free_delivery 21,098; control 20,902",Confirmed by fees: night free_delivery orders have fee 0; control 25
+experiment_assignment,assigned_at,text,date,,no,Assignment date,All 2026-09-28 (launch day),Everyone assigned at launch including customers who never order
+cost_rider_by_hour,hour,integer,integer (0-23),PK,no,IST hour of order,0-23,Join on IST hour (never raw UTC hour)
+cost_rider_by_hour,rider_cost_per_order,decimal,decimal,,no,Rider cost per order in INR,"58 (00-03), 42 (04-05 and 22-23), 34 (06-21)",
+cost_sheet.json,gross_margin_on_goods,number,decimal,,no,Share of (GMV - discount) Zippto keeps,0.22,
+cost_sheet.json,packaging_cost_per_order,number,decimal,,no,Packaging cost per order in INR,7.0,
+cost_sheet.json,night_store_cost_per_store_per_night_inr,number,decimal,,no,Fixed cost of keeping one night-enabled store open one night,2300.0,"Applies every night since launch, spread over that store-night's orders"
