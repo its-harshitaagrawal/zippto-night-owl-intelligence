@@ -1,6 +1,6 @@
 # CFO memo: the future of Night Owl delivery
 
-To: CFO and Growth leadership · From: Night Owl analytics project · Date: 21 Dec 2026
+To: CFO and Growth leadership · From: Harshita Agrawal, Data Analyst · Date: 21 Dec 2026  
 Data: 8 weeks since launch (28 Sep 2026), 16 night stores in 4 cities, midnight to 4 AM IST. All rupee figures are contribution margin (CM) after refunds, unless marked otherwise.
 
 ## Recommendation

@@ -4,6 +4,8 @@
 
 Zippto, a 10-minute grocery app, launched night delivery (00:00–04:00 IST) in Bengaluru, Mumbai, Gurugram and Hyderabad on 28 Sep 2026. Half of the assigned customers were randomly given free night delivery. The CFO said night operations lose money; the Growth team said they build habits. This project settles the question with the data: 340,249 raw order rows over 16 weeks, cleaned, modelled, tested and turned into a decision.
 
+**Full report (PDF, 32 pages):** [reports/zippto_night_owl_report.pdf](reports/zippto_night_owl_report.pdf) · **CFO memo:** [docs/cfo_memo.md](docs/cfo_memo.md)
+
 ![Executive overview](docs/screenshots/01_executive_overview.png)
 
 ## Answer in one paragraph
@@ -26,6 +28,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | 10. Decision engine | City labels, operations simulator, customer value, safe "Ask Night Owl" questions, executive scorecard | `src/decision_engine.py`, `sql/stage10_*.sql`, `docs/stage10_decision_engine.md` |
 | 11. CFO memo | The recommendation, evidence and risks on one page | `docs/cfo_memo.md` |
 | 12. AI judgment | How AI was used, how its work was checked, and real mistakes it made | `docs/ai_judgment.md`, `src/spot_check.py` |
+| 14. Report | Cover-to-appendix PDF report of the whole project | `reports/zippto_night_owl_report.pdf` |
 
 ![Executive scorecard](docs/screenshots/11_executive_scorecard.png)
 
@@ -87,6 +90,10 @@ No raw data, row-level tables, customer-level outputs or database files are publ
 - Only 8 weeks of post-launch data. The forecast is a 4-week view, not a long-term one.
 - No store was ever closed and hours were never cut, so those scenarios are model estimates, not measurements.
 - The store cost is treated as flat per night, as the cost sheet states.
+
+## Author
+
+Harshita Agrawal, Data Analyst.
 
 ## Tools
 

@@ -1,10 +1,10 @@
 # AI judgment: how AI was used in this project, and how its work was checked
 
-This project was built with an AI assistant (Claude, by Anthropic) working alongside me, Kabir, the analyst. This page says plainly what the AI did, what I did, how the work was checked, and where the AI got things wrong.
+This project was built with an AI assistant (Claude, by Anthropic) working alongside me, Harshita Agrawal, the analyst. This page says plainly what the AI did, what I did, how the work was checked, and where the AI got things wrong.
 
 ## 1. Who did what
 
-| Work | AI assistant | Kabir (analyst) |
+| Work | AI assistant | Harshita Agrawal (analyst) |
 |---|---|---|
 | Reading the raw files and spotting data problems (Stage 1) | Profiled every file and listed the problems found | Read the report and approved the findings |
 | Cleaning rules (Stage 2) | Proposed options for refunds, duplicates, cities, test and cancelled orders | **Chose** each rule before any code was written (for example: deduct 22% of each refund from margin, dedupe on `order_id` first) |
