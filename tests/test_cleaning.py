@@ -167,7 +167,10 @@ def test_ist_rows_were_not_shifted(delivered):
 
 
 def test_known_example_order(delivered):
-    row = delivered.set_index("order_id").loc["[order ID removed]"]
+    # Selected by its raw timestamp and store, so no order ID is published in the repository.
+    pick = (delivered["created_at_raw"] == "2026-08-24T13:17:47Z") & (delivered["store_id"] == "SGUR06")
+    assert pick.sum() == 1
+    row = delivered[pick].iloc[0]
     assert row["created_at_raw"] == "2026-08-24T13:17:47Z"
     assert str(row["created_ist"]) == "2026-08-24 18:47:47+05:30"
 

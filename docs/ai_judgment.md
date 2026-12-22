@@ -63,7 +63,7 @@ Most of these were found by an automated check or by the AI re-reading the sourc
 
 Command: `python src/spot_check.py`. It only reads files.
 
-It picks the first night order (by order ID) that came from the legacy system in UTC and also has a refund, so one order tests the timezone fix, the refund rule and the store cost. On the AI's copy it selects order **[order ID removed]**:
+It picks the first night order (by order ID) that came from the legacy system in UTC and also has a refund, so one order tests the timezone fix, the refund rule and the store cost. On the AI's copy it selects a Gurugram order from store SGUR03 (its order ID is kept out of this public page):
 
 | Step | Value | Hand calculation |
 |---|---|---|

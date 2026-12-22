@@ -84,7 +84,7 @@ def test_contribution_margin_both_versions(fo, cost):
 
 
 def test_worked_example_by_hand(fo):
-    """[order ID removed]: a Mumbai night order at 00:xx on 28 Sep, control group, later 90% refunded.
+    """A Mumbai night order (store SMUM01, GMV 346.14) at 00:xx on 28 Sep, control group, later 90% refunded.
     0.22 x (346.14 - 0) + 25            = 101.1508  net revenue
     rider (hour 0)                      =  58
     packaging                           =   7
@@ -93,7 +93,10 @@ def test_worked_example_by_hand(fo):
     refund margin loss 0.22 x 311.53    =  68.5366
     contribution margin                 = -78.3858
     """
-    r = fo.set_index("order_id").loc["[order ID removed]"]
+    # Selected by its attributes so no order ID is published in the repository.
+    pick = (fo["store_id"] == "SMUM01") & (fo["gmv"] == 346.14) & (fo["ist_date"].astype(str).str[:10] == "2026-09-28")
+    assert pick.sum() == 1
+    r = fo[pick].iloc[0]
     assert r["net_revenue"] == pytest.approx(101.1508)
     assert r["rider_cost"] == 58 and r["packaging_cost"] == 7
     assert r["store_night_cost"] == pytest.approx(46.0)

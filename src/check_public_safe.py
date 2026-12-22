@@ -7,7 +7,7 @@ It looks only at the files Git is about to publish (`git ls-files`) and fails if
   - sits in data/raw, data/processed or data/model (except data/README.md),
   - is a DuckDB database or a known customer-level CSV,
   - is larger than 5 MB,
-  - contains a customer ID (C + 6 digits) or rider ID (R + 3 letters + 3 digits).
+  - contains a customer ID (C + 6 digits), rider ID (R + 3 letters + 3 digits) or order ID (O/T + 7 digits).
 It changes nothing. Exit code 0 = safe to push, 1 = do not push.
 """
 import re
@@ -18,8 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_DIRS = ("data/raw/", "data/processed/", "data/model/")
 BLOCKED_FILES = {"reports/stage6/experiment_users.csv", "reports/stage7/customer_table.csv"}
-ID_PATTERN = re.compile(rb"\bC\d{6}\b|\bR[A-Z]{3}\d{3}\b")
-TEXT_EXT = {".py", ".sql", ".md", ".csv", ".txt", ".toml", ".json", ".yml", ".yaml", ".ipynb"}
+# customer IDs, rider IDs, and order/test-order IDs (the documented format example 1234567 is allowed)
+ID_PATTERN = re.compile(rb"\bC\d{6}\b|\bR[A-Z]{3}\d{3}\b|\b[OT](?!1234567)\d{7}\b")
+TEXT_EXT = {".py", ".sql", ".md", ".csv", ".txt", ".toml", ".json", ".yml", ".yaml", ".ipynb", ".html"}
 MAX_BYTES = 5 * 1024 * 1024
 
 files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True,
@@ -47,4 +48,4 @@ if problems:
     for p in problems:
         print("  -", p)
     sys.exit(1)
-print("SAFE: no raw data, no customer-level files, no customer or rider IDs, nothing over 5 MB.")
+print("SAFE: no raw data, no customer-level files, no customer, rider or order IDs, nothing over 5 MB.")

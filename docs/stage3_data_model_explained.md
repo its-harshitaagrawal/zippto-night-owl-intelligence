@@ -64,7 +64,7 @@ Everything is saved twice: as CSV files in `data/model/`, and as one DuckDB data
 
 ### A worked example you can check by hand (it's also a test)
 
-Order **[order ID removed]**: Mumbai, store SMUM01, placed just after midnight on 28 Sep (launch night). Control group, so the delivery fee was ₹25. 90% of it was refunded later.
+One real order (its ID is kept private; the test finds it by store SMUM01 and GMV ₹346.14): Mumbai, store SMUM01, placed just after midnight on 28 Sep (launch night). Control group, so the delivery fee was ₹25. 90% of it was refunded later.
 
 ```
 net revenue        0.22 × (346.14 − 0) + 25     =  101.1508
