@@ -4,9 +4,11 @@
 
 Zippto, a 10-minute grocery app, launched night delivery (00:00–04:00 IST) in Bengaluru, Mumbai, Gurugram and Hyderabad on 28 Sep 2026. Half of the assigned customers were randomly given free night delivery. The CFO said night operations lose money; the Growth team said they build habits. This project settles the question with the data: 340,249 raw order rows over 16 weeks, cleaned, modelled, tested and turned into a decision.
 
+### [Live dashboard → night-owl.streamlit.app](https://night-owl.streamlit.app/)
+
 **Full report (PDF, 32 pages):** [reports/zippto_night_owl_report.pdf](reports/zippto_night_owl_report.pdf) · **CFO memo:** [docs/cfo_memo.md](docs/cfo_memo.md)
 
-![Executive overview](docs/screenshots/01_executive_overview.png)
+[![Dashboard overview](docs/screenshots/dashboard_overview.png)](https://night-owl.streamlit.app/)
 
 ## Answer in one paragraph
 
@@ -24,14 +26,44 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | 6. Experiment | Balance checks, bootstrap CIs, weekly novelty analysis, margin effect | `src/experiment_analysis.py`, `docs/stage6_experiment_findings.md` |
 | 7. Customers | Cohort retention, repeat windows, daytime spillover (difference-in-differences), segments | `src/customer_analysis.py`, `docs/stage7_customer_findings.md` |
 | 8. Forecast | Six methods backtested on time splits; 4-week forecast with intervals | `src/forecast_demand.py`, `docs/stage8_forecast_findings.md` |
-| 9. Dashboard | 11-page Streamlit and Plotly app | `dashboard/app.py`, `dashboard/data.py`, `docs/stage9_dashboard_guide.md` |
-| 10. Decision engine | City labels, operations simulator, customer value, safe "Ask Night Owl" questions, executive scorecard | `src/decision_engine.py`, `sql/stage10_*.sql`, `docs/stage10_decision_engine.md` |
+| 9. Dashboard | Public 8-section Streamlit and Plotly app with a decision simulator ([live](https://night-owl.streamlit.app/)); the first, 11-page local version is described in the Stage 9 guide | `dashboard/`, `docs/stage9_dashboard_guide.md` |
+| 10. Decision engine | City labels, operations simulator, customer value, safe "Ask Night Owl" SQL questions, executive scorecard | `src/decision_engine.py`, `sql/stage10_*.sql`, `docs/stage10_decision_engine.md` |
 | 11. CFO memo | The recommendation, evidence and risks on one page | `docs/cfo_memo.md` |
 | 12. AI judgment | How AI was used, how its work was checked, and real mistakes it made | `docs/ai_judgment.md`, `src/spot_check.py` |
 | 14. Report | Cover-to-appendix PDF report of the whole project | `reports/zippto_night_owl_report.pdf` |
+| Public data | Aggregated, identifier-free tables that the live dashboard reads, rebuilt from the private model and reconciled to it by tests | `src/build_public_data.py`, `data/public/`, `tests/test_public_data.py` |
 | 15. QA audit | The 15 final checks, re-tested from the raw files; all pass | `src/qa_audit.py`, `docs/qa_checklist.md`, `reports/stage15/qa_results.csv` |
 
-![Executive scorecard](docs/screenshots/11_executive_scorecard.png)
+## The live dashboard
+
+**[night-owl.streamlit.app](https://night-owl.streamlit.app/)** opens in any browser, with no sign-in. It shows the verified results only: every headline figure is tested against the official answers, so the dashboard and this report always agree.
+
+| Section | What it answers |
+|---|---|
+| **Overview** | The verdict in one screen: orders, net GMV, night share, order value, margin per order (night vs day, with the official formula alongside), repeat rate, on-time rate, the free-delivery test's net effect, and the call for each city |
+| **Night vs day** | How a night order differs: basket, rider cost, store cost, refunds, on-time, orders by hour, margin week by week |
+| **Cities** | Margin per night order by city, and why: every city earns about ₹45–47 per order before the store cost, so volume decides the result |
+| **Store-nights** | All 896 store-nights in a heatmap, actual orders vs break-even per store, and the spread of profit and loss |
+| **Customers** | Segments, weekly return by first-order week, repeat windows, and the day-order spillover check (marked as observational) |
+| **Free delivery test** | Group sizes and balance, lift with 95% confidence intervals, the weekly fade, the break-even lift, and why the extra orders did not pay |
+| **Decision simulator** | What the next 4 weeks would look like under your own choices (below) |
+| **Methods & data** | Definitions, data sources, privacy rules, how the numbers are checked, and what is deliberately not shown |
+
+**Filters** (city, period by weeks or dates, experiment group) sit in the sidebar and keep their values as you move between sections. Each section says which filters it uses.
+
+[![Store-night profitability](docs/screenshots/dashboard_store_nights.png)](https://night-owl.streamlit.app/store-nights)
+
+### The decision simulator
+
+The simulator starts from the Stage 8 forecast for weeks 17–20 and lets you change the levers: night stores per city, the delivery fee (today's half-free offer, or one fee from ₹0 to ₹25 for everyone), which measured free-delivery lift to use, closing hour, nights per week, demand, and the cost inputs. It returns orders, net revenue, rider and packaging cost, store cost, contribution margin and break-even per city.
+
+- The page keeps three things apart, each with its own label: **actual** (measured since launch), **your assumptions**, and **simulated** results.
+- Every assumption the result depends on is listed under it in plain words. Two examples: a ₹10 fee was never tested, so demand between ₹0 and ₹25 is a straight line between the two measured points; closing a store assumes some of its customers order from the others.
+- It refuses values that were never tested, such as fees above ₹25, and flags any store that would need to be busier than on any night so far.
+- With the Stage 10 engine's settings it reproduces all ten engine scenarios exactly (tested), from −₹3,81,421 if nothing changes to +₹81,663 for the recommended plan.
+- It models no effects that were never measured, such as changes to delivery times, refunds or day orders.
+
+[![Decision simulator](docs/screenshots/dashboard_simulator.png)](https://night-owl.streamlit.app/simulator)
 
 ## Key definitions
 
@@ -43,7 +75,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 
 ## How the results were checked
 
-- **113 automated tests** (`tests/`), covering cleaning rules, the model, every stage's outputs, every dashboard page and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
+- **147 automated tests** (`tests/`), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
 - **Pandas vs SQL**: key numbers are computed twice, once in Python and once in a separate DuckDB SQL file, and must match exactly.
 - **Reconciliations**: raw rows, cost pools and scenario baselines must add up across stages.
 - **Re-run on a second machine**: every stage was run on the analyst's own PC with the pinned versions and produced identical output.
@@ -81,11 +113,28 @@ python -m pytest
 streamlit run dashboard/app.py
 ```
 
-The dashboard opens at http://localhost:8501. It runs locally only; it is not deployed.
+The dashboard opens at http://localhost:8501.
+
+### Run only the dashboard
+
+The dashboard needs no raw data: it reads the aggregated tables in `data/public/` and the result files in `reports/`, so it runs straight from a fresh clone.
+
+```powershell
+git clone https://github.com/its-harshitaagrawal/zippto-night-owl-intelligence.git
+cd zippto-night-owl-intelligence
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+The live version runs the same code on Streamlit Community Cloud (entry point `dashboard/app.py`, Python 3.13, packages from `dashboard/requirements.txt`).
 
 ## Data and privacy
 
-No raw data, row-level tables, customer-level outputs or database files are published. `.gitignore` excludes them, and `src/check_public_safe.py` is run before every push to confirm that no file contains a customer or rider ID. The published CSVs in `reports/` are aggregates (by city, hour, week, store, segment or scenario).
+No raw data, row-level tables, customer-level outputs or database files are published. `.gitignore` excludes them, and `src/check_public_safe.py` is run before every push to confirm that no file contains a customer, rider or order ID. The published CSVs in `reports/` are aggregates (by city, hour, week, store, segment or scenario).
+
+The live dashboard reads only `data/public/`: four aggregated tables (city × date × day/night × experiment group, city × week × hour, store × night, and group sizes) built by `src/build_public_data.py`. Any row covering fewer than 10 orders would have its numbers blanked; none needed it. The tables carry no customer, rider or order identifiers. Tests rebuild every cell from the private model and check that the public tables reproduce the verified answers.
 
 ## Limits
 
@@ -99,4 +148,4 @@ Harshita Agrawal, Data Analyst.
 
 ## Tools
 
-Python 3.13, pandas, DuckDB, SciPy, NumPy, Matplotlib, Plotly, Streamlit, pytest. Built with help from an AI assistant; see [docs/ai_judgment.md](docs/ai_judgment.md).
+Python 3.13, pandas, DuckDB, SciPy, NumPy, Matplotlib, Plotly, Streamlit (deployed on Streamlit Community Cloud), pytest. Typefaces: Source Serif 4 and IBM Plex Sans (SIL Open Font License). Built with help from an AI assistant; see [docs/ai_judgment.md](docs/ai_judgment.md).
