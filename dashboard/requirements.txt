@@ -1,0 +1,8 @@
+# Packages for the public dashboard only (Streamlit Community Cloud reads this file,
+# because it sits next to dashboard/app.py). The full analysis pipeline uses the
+# requirements.txt in the project root.
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.2
+numpy==2.5.5
+duckdb==2.0.1

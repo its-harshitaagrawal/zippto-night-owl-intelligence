@@ -4,8 +4,8 @@ Zippto Night Owl - Stage 10: the Night Owl Decision Intelligence Engine.
 Run from the project root, after Stages 3-8:
     python src/decision_engine.py
 
-The dashboard (pages 7-11) imports the same functions, so the numbers on screen are
-exactly the numbers this script prints and the tests check.
+The dashboard uses recommend() directly, and dashboard/simulator.py is tested to give
+exactly the same scenario results as simulate() below (tests/test_dashboard.py).
 
 Parts:
   1. Measured inputs   - per-city demand, margins, hour mix and store volumes (SQL + Stage 6/8 reports)

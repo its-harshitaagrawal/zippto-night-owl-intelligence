@@ -148,13 +148,17 @@ check(12, "Statistical calculations", "night orders per assigned user: lift and 
       and diff - 1.96 * se > 0 and round(lift * 100, 2) == 14.85)
 
 # 13. Dashboard metrics ---------------------------------------------------------
-import data as dash  # dashboard/data.py, the layer every dashboard page uses
+import data as dash  # dashboard/data.py, the layer every dashboard page uses (public aggregated files)
+from theme import indian  # dashboard/theme.py number format
 
-k_ = dash.kpis(con, dash.params(dash.CITIES, 9, 16))
+_n = dash.slot_totals().loc["night"]          # all cities, since launch (weeks 9-16)
+_sn = dash.store_nights()
+k_ = {"night_orders": int(_n["orders"]), "night_cm_per_order": float(_n["cm_per_order"]),
+      "store_nights_losing": int((_sn["contribution_margin"] < 0).sum()), "store_nights": len(_sn)}
 check(13, "Dashboard metrics", "dashboard KPIs (all cities, weeks 9-16) = audit values",
       f"29,343 orders; {night_cm.mean():.2f}; 795 of 896",
       f"{k_['night_orders']:,} orders; {k_['night_cm_per_order']:.2f}; {k_['store_nights_losing']} of {k_['store_nights']}",
-      k_["night_orders"] == 29343 and abs(k_["night_cm_per_order"] - night_cm.mean()) < 1e-9
+      k_["night_orders"] == 29343 and abs(k_["night_cm_per_order"] - night_cm.mean()) < 1e-6
       and k_["store_nights_losing"] == 795 and k_["store_nights"] == 896)
 
 # 14. Forecast validation -------------------------------------------------------
@@ -171,8 +175,8 @@ check(14, "Forecast validation", "chosen method has the lowest backtest WAPE; St
 
 # 15. Report consistency: key numbers, recomputed above, must appear in the documents
 key = {"night CM per order": f"{abs(night_cm.mean()):.2f}", "free-delivery lift": f"{lift * 100:.1f}%",
-       "forecast loss": dash.indian(abs(base.night_cm_4wk)),
-       "stop-free-delivery saving": dash.indian(pd.read_csv(REP / "stage10" / "preset_scenarios.csv").iloc[1].change_vs_nothing_changes),
+       "forecast loss": indian(abs(base.night_cm_4wk)),
+       "stop-free-delivery saving": indian(pd.read_csv(REP / "stage10" / "preset_scenarios.csv").iloc[1].change_vs_nothing_changes),
        "store-nights losing": "795 of 896"}
 missing = []
 for doc in ["README.md", "docs/cfo_memo.md"]:

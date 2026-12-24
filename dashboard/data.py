@@ -1,196 +1,136 @@
-"""
-Zippto Night Owl - dashboard data layer (Stage 9).
+"""Data layer for the public dashboard.
 
-Every number the dashboard shows comes from one of two verified sources:
-  1. data/model/night_owl.duckdb  - the Stage 3 star schema (queried live, so filters work)
-  2. reports/stage4..stage8/*.csv - results already checked in Stages 4-8
-
-The queries here reuse the exact definitions from sql/stage4_unit_economics.sql,
-only adding WHERE filters for city and week. This file has no Streamlit code, so
-the tests in tests/test_dashboard.py can call it directly.
+Reads ONLY public, aggregated files:
+  data/public/*.csv     built by src/build_public_data.py from the private model
+                        (tests/test_public_data.py proves they reproduce the verified results)
+  reports/stage*/...    the verified, aggregated outputs of Stages 4-10
+No row-level data, no identifiers, no database connection. Works the same locally and on
+Streamlit Community Cloud.
 """
+import sys
+from datetime import date
 from pathlib import Path
 
-import duckdb
+import numpy as np
 import pandas as pd
+import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
-DB = ROOT / "data" / "model" / "night_owl.duckdb"
+PUBLIC = ROOT / "data" / "public"
 REPORTS = ROOT / "reports"
+sys.path.insert(0, str(ROOT / "src"))
 
 CITIES = ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]
-LAUNCH_WEEK, LAST_WEEK = 9, 16
-SLOTS = {"Night and day": ["night", "day"], "Night only": ["night"], "Day only": ["day"]}
+GROUPS = ["free_delivery", "control"]
+GROUP_LABEL = {"free_delivery": "Free delivery", "control": "Control (₹25 fee)"}
+LAUNCH = date(2026, 9, 28)
+FIRST, LAST = date(2026, 8, 3), date(2026, 11, 22)
+STORE_NIGHT_COST = 2300.0
+SUMS = ["orders", "gmv", "discount", "delivery_fee", "refund_amount", "net_gmv", "goods_margin", "net_revenue",
+        "rider_cost", "packaging_cost", "store_night_cost", "cm_before_refunds", "refund_margin_loss",
+        "contribution_margin", "on_time_orders", "refunded_orders"]
 
 
-def connect():
-    return duckdb.connect(str(DB), read_only=True)
+@st.cache_data(show_spinner=False)
+def public(name):
+    df = pd.read_csv(PUBLIC / f"{name}.csv")
+    if "date" in df:
+        df["date"] = pd.to_datetime(df["date"]).dt.date
+    return df
 
 
-def _q(con, sql, params):
-    return con.execute(sql, params).df()
+@st.cache_data(show_spinner=False)
+def report(stage, name):
+    return pd.read_csv(REPORTS / f"stage{stage}" / f"{name}.csv")
 
 
-# Filter used by every order query: chosen cities, chosen week range, chosen slots.
-ORDER_FILTER = "list_contains($cities, city) AND week BETWEEN $w0 AND $w1 AND list_contains($slots, slot)"
-NIGHT_FILTER = "list_contains($cities, city) AND week BETWEEN $w0 AND $w1"
+def offer_value(item):
+    t = report(6, "offer_economics").set_index("item")["value"]
+    return float(t[item])
 
 
-def params(cities, w0, w1, slots=("night", "day")):
-    return {"cities": list(cities), "w0": int(w0), "w1": int(w1), "slots": list(slots)}
+def effect(metric):
+    return report(6, "effects").set_index("metric").loc[metric]
 
 
-# --------------------------------------------------------------------------
-# Live queries on the model (respond to filters)
-# --------------------------------------------------------------------------
-def slot_summary(con, p):
-    """Per-slot totals and per-order averages (same columns as Stage 4 slot_economics)."""
-    return _q(con, f"""
-        SELECT slot,
-               count(*)                         AS orders,
-               sum(gmv)                         AS gmv,
-               avg(gmv)                         AS aov,
-               sum(contribution_margin)         AS contribution_margin,
-               avg(contribution_margin)         AS cm_per_order,
-               avg(cm_before_refunds)           AS cm_before_refunds_per_order
-        FROM fact_orders WHERE {ORDER_FILTER}
-        GROUP BY slot ORDER BY slot""", p)
+# ----------------------------------------------------------------------------- filters
+def daily(cities=CITIES, d0=LAUNCH, d1=LAST, slots=("night", "day"), groups=GROUPS):
+    d = public("orders_daily")
+    m = d["city"].isin(list(cities)) & (d["date"] >= d0) & (d["date"] <= d1) & d["slot"].isin(list(slots)) \
+        & d["experiment_group"].isin(list(groups))
+    return d[m]
 
 
-def waterfall(con, p):
-    """Average order, GMV to contribution margin (Stage 4 per_order_waterfall)."""
-    return _q(con, f"""
-        SELECT slot,
-               avg(gmv)                            AS gmv,
-               -avg(discount)                      AS discount,
-               -avg((gmv - discount) * 0.78)       AS cost_of_goods,
-               avg(delivery_fee)                   AS delivery_fee,
-               -avg(rider_cost)                    AS rider_cost,
-               -avg(packaging_cost)                AS packaging_cost,
-               -avg(store_night_cost)              AS store_night_cost,
-               -avg(refund_margin_loss)            AS refund_margin_loss,
-               avg(contribution_margin)            AS contribution_margin
-        FROM fact_orders WHERE {ORDER_FILTER}
-        GROUP BY slot ORDER BY slot""", p)
+def hourly(cities=CITIES, w0=9, w1=16, slots=("night", "day")):
+    h = public("orders_hourly")
+    return h[h["city"].isin(list(cities)) & h["week"].between(w0, w1) & h["slot"].isin(list(slots))]
 
 
-def city_slot(con, p):
-    return _q(con, f"""
-        SELECT city, slot,
-               count(*)                        AS orders,
-               avg(gmv)                        AS aov,
-               avg(contribution_margin)        AS cm_per_order,
-               sum(contribution_margin)        AS contribution_margin
-        FROM fact_orders WHERE {ORDER_FILTER}
-        GROUP BY city, slot ORDER BY slot, city""", p)
+def store_nights(cities=CITIES, d0=LAUNCH, d1=LAST):
+    s = public("store_nights")
+    s = s[s["city"].isin(list(cities)) & (s["date"] >= d0) & (s["date"] <= d1)].copy()
+    s["margin_before_store_cost"] = s["contribution_margin"] + s["store_night_cost"]
+    s["margin_per_order"] = s["margin_before_store_cost"] / s["orders"]
+    return s
 
 
-def city_hour(con, p):
-    return _q(con, f"""
-        SELECT city, ist_hour,
-               count(*)                        AS orders,
-               avg(contribution_margin)        AS cm_per_order,
-               sum(contribution_margin)        AS contribution_margin
-        FROM fact_orders WHERE {ORDER_FILTER}
-        GROUP BY city, ist_hour ORDER BY city, ist_hour""", p)
+def weeks_for(d0, d1):
+    """Whole weeks touched by a date range (week 1 starts 3 Aug 2026)."""
+    return 1 + (d0 - FIRST).days // 7, 1 + (d1 - FIRST).days // 7
 
 
-def weekly(con, p):
-    """Weekly CM by city and slot (week filter applied)."""
-    return _q(con, f"""
-        SELECT week, city, slot,
-               count(*)                        AS orders,
-               sum(contribution_margin)        AS contribution_margin
-        FROM fact_orders WHERE {ORDER_FILTER}
-        GROUP BY week, city, slot ORDER BY week, city, slot""", p)
+# ----------------------------------------------------------------------------- metrics
+def totals(df, by=None):
+    """Sum the additive measures, then derive per-order rates (never average averages)."""
+    g = df.groupby(by)[SUMS].sum() if by else df[SUMS].sum().to_frame().T
+    g = g.astype(float)
+    o = g["orders"].replace(0, np.nan)
+    g["aov"] = g["gmv"] / o
+    g["cm_per_order"] = g["contribution_margin"] / o
+    g["cm_official_per_order"] = g["cm_before_refunds"] / o
+    g["net_revenue_per_order"] = g["net_revenue"] / o
+    g["rider_per_order"] = g["rider_cost"] / o
+    g["packaging_per_order"] = g["packaging_cost"] / o
+    g["store_per_order"] = g["store_night_cost"] / o
+    g["refund_loss_per_order"] = g["refund_margin_loss"] / o
+    g["margin_before_store_per_order"] = (g["contribution_margin"] + g["store_night_cost"]) / o
+    g["on_time_rate"] = g["on_time_orders"] / o
+    g["refund_rate"] = g["refund_amount"] / g["gmv"].replace(0, np.nan)
+    return g
 
 
-def store_nights(con, p):
-    """One row per store-night (Stage 4 store_night_pnl), filtered by city and week."""
-    return _q(con, f"""
-        SELECT s.store_id, s.city, s.night_date, s.week,
-               s.delivered_night_orders                                    AS orders,
-               coalesce(sum(o.net_revenue - o.rider_cost - o.packaging_cost - o.refund_margin_loss), 0)
-                   - s.store_night_cost                                    AS contribution_margin
-        FROM fact_store_nights s
-        LEFT JOIN fact_orders o
-               ON o.store_id = s.store_id AND o.ist_date = s.night_date AND o.is_night
-        WHERE list_contains($cities, s.city) AND s.week BETWEEN $w0 AND $w1
-        GROUP BY s.store_id, s.city, s.night_date, s.week, s.delivered_night_orders, s.store_night_cost
-        ORDER BY s.night_date, s.store_id""", {k: p[k] for k in ("cities", "w0", "w1")})
+def slot_totals(**f):
+    t = totals(daily(**f), "slot").reindex(["night", "day"])
+    t[SUMS] = t[SUMS].fillna(0.0)          # a slot with no orders in the filter: zero, not missing
+    return t
 
 
-def break_even(con, p):
-    """Stage 4 break_even, filtered by city and week."""
-    q = {k: p[k] for k in ("cities", "w0", "w1")}
-    return _q(con, f"""
-        WITH per_order AS (
-            SELECT city, avg(net_revenue - rider_cost - packaging_cost - refund_margin_loss) AS margin
-            FROM fact_orders WHERE is_night AND {NIGHT_FILTER} GROUP BY city
-        ), per_night AS (
-            SELECT city, avg(delivered_night_orders) AS avg_orders
-            FROM fact_store_nights WHERE {NIGHT_FILTER} GROUP BY city
-        )
-        SELECT city,
-               margin                       AS margin_per_order_before_store_cost,
-               2300 / margin                AS break_even_orders_per_store_night,
-               avg_orders                   AS avg_orders_per_store_night,
-               avg_orders / (2300 / margin) AS share_of_break_even
-        FROM per_order JOIN per_night USING (city)
-        ORDER BY share_of_break_even DESC""", q)
+def assigned():
+    return public("experiment_groups").set_index("experiment_group")["assigned_customers"]
 
 
-def kpis(con, p):
-    """Headline numbers for the overview page. Night figures ignore the slot filter."""
-    pn = dict(p, slots=["night", "day"])
-    s = slot_summary(con, pn).set_index("slot")
-    sn = store_nights(con, pn)
-    out = {"night_orders": 0, "night_cm_total": 0.0, "night_cm_per_order": None, "day_cm_per_order": None,
-           "night_share_of_orders": None, "store_nights": len(sn),
-           "store_nights_losing": int((sn["contribution_margin"] < 0).sum()) if len(sn) else 0,
-           "avg_orders_per_store_night": sn["orders"].mean() if len(sn) else None}
-    if "night" in s.index:
-        out.update(night_orders=int(s.loc["night", "orders"]), night_cm_total=float(s.loc["night", "contribution_margin"]),
-                   night_cm_per_order=float(s.loc["night", "cm_per_order"]),
-                   night_cm_per_order_literal=float(s.loc["night", "cm_before_refunds_per_order"]))
-    if "day" in s.index:
-        out["day_cm_per_order"] = float(s.loc["day", "cm_per_order"])
-    if len(s):
-        out["night_share_of_orders"] = out["night_orders"] / s["orders"].sum()
-    return out
+def official(value):
+    """A verified Stage 5 value (SQL result) by name."""
+    return float(report(5, "sql_vs_python").set_index("value").loc[value, "sql"])
 
 
-# --------------------------------------------------------------------------
-# Verified report files (Stages 4-8)
-# --------------------------------------------------------------------------
-def report(stage, name, **kw):
-    return pd.read_csv(REPORTS / f"stage{stage}" / f"{name}.csv", **kw)
+# ----------------------------------------------------------------------------- engine (Stage 10)
+@st.cache_data(show_spinner=False)
+def engine_inputs():
+    """The Stage 10 engine's measured inputs per city (aggregated, verified)."""
+    return report(10, "inputs").set_index("city").loc[CITIES]
 
 
-def experiment_headline():
-    e = report(6, "effects").set_index("metric")
-    eco = report(6, "offer_economics").set_index("item")["value"]
-    nightly = e.loc["Night orders per assigned user"]
-    return {"lift": nightly["relative_lift"], "lift_lo": nightly["lift_ci_low"], "lift_hi": nightly["lift_ci_high"],
-            "p_value": nightly["p_value"],
-            "net_night_margin_change": eco["Net change, whole free-delivery group, 8 weeks (Rs)"],
-            "break_even_lift": eco["Break-even lift in night orders needed to keep margin flat (%)"]}
+@st.cache_data(show_spinner=False)
+def recommendations():
+    import decision_engine as de  # the verified Stage 10 rules, unchanged
+    return de.recommend(engine_inputs())
 
 
-# --------------------------------------------------------------------------
-# Formatting
-# --------------------------------------------------------------------------
-def indian(v, d=0):
-    """1234567.8 -> '12,34,568' (Indian digit grouping); negatives get a real minus sign."""
-    whole, _, frac = f"{abs(v):.{d}f}".partition(".")
-    if len(whole) > 3:
-        head, tail = whole[:-3], whole[-3:]
-        head = ",".join([head[max(i - 2, 0):i] for i in range(len(head), 0, -2)][::-1])
-        whole = f"{head},{tail}"
-    s = whole + (f".{frac}" if frac else "")
-    return ("−" + s) if round(v, d) < 0 else s
-
-
-def inr(v, d=0):
-    s = indian(v, d)
-    return ("−₹" + s[1:]) if s.startswith("−") else "₹" + s
+@st.cache_data(show_spinner=False)
+def components():
+    """Per night order, per city and experiment group, since launch: the building blocks
+    of the simulator (net revenue, rider, packaging, refund loss) from the public data."""
+    t = totals(daily(slots=("night",)), ["city", "experiment_group"])
+    return t[["orders", "net_revenue_per_order", "rider_per_order", "packaging_per_order", "refund_loss_per_order",
+              "margin_before_store_per_order"]].reset_index()

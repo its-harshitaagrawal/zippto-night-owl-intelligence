@@ -1,0 +1,92 @@
+{
+  "source": "data/model/night_owl.duckdb (private; built by src/build_model.py)",
+  "built_by": "src/build_public_data.py",
+  "built_at_utc": "2026-12-21 19:30",
+  "min_orders_per_row": 10,
+  "tables": {
+    "orders_daily": {
+      "rows": 1344,
+      "suppressed_rows": 0,
+      "columns": [
+        "city",
+        "date",
+        "week",
+        "slot",
+        "experiment_group",
+        "is_since_launch",
+        "orders",
+        "gmv",
+        "discount",
+        "delivery_fee",
+        "refund_amount",
+        "net_gmv",
+        "goods_margin",
+        "net_revenue",
+        "rider_cost",
+        "packaging_cost",
+        "store_night_cost",
+        "cm_before_refunds",
+        "refund_margin_loss",
+        "contribution_margin",
+        "on_time_orders",
+        "refunded_orders",
+        "suppressed"
+      ]
+    },
+    "orders_hourly": {
+      "rows": 1280,
+      "suppressed_rows": 0,
+      "columns": [
+        "city",
+        "week",
+        "hour",
+        "slot",
+        "is_since_launch",
+        "orders",
+        "gmv",
+        "discount",
+        "delivery_fee",
+        "refund_amount",
+        "net_gmv",
+        "goods_margin",
+        "net_revenue",
+        "rider_cost",
+        "packaging_cost",
+        "store_night_cost",
+        "cm_before_refunds",
+        "refund_margin_loss",
+        "contribution_margin",
+        "on_time_orders",
+        "refunded_orders",
+        "suppressed"
+      ]
+    },
+    "store_nights": {
+      "rows": 896,
+      "suppressed_rows": 0,
+      "columns": [
+        "store_id",
+        "city",
+        "date",
+        "week",
+        "orders",
+        "net_revenue",
+        "rider_cost",
+        "packaging_cost",
+        "refund_margin_loss",
+        "store_night_cost",
+        "contribution_margin",
+        "suppressed"
+      ]
+    },
+    "experiment_groups": {
+      "rows": 2,
+      "suppressed_rows": 0,
+      "columns": [
+        "experiment_group",
+        "assigned_customers",
+        "suppressed"
+      ]
+    }
+  }
+}

@@ -1,5 +1,40 @@
-[theme]
-primaryColor = "#257de0"
+[server]
+enableStaticServing = true
+headless = true
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#1F5C4F"
+backgroundColor = "#F6F4EF"
+secondaryBackgroundColor = "#EDE9E0"
+textColor = "#1E2A32"
+linkColor = "#1F5C4F"
+borderColor = "#D8D2C5"
+showWidgetBorder = true
+baseRadius = "0.25rem"
+font = "IBM Plex Sans"
+headingFont = "Source Serif 4"
+codeFont = "monospace"
+baseFontSize = 15
+chartCategoricalColors = ["#00826B", "#3A5FB0", "#BD7A10", "#A5478A"]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/IBMPlexSans.woff2"
+weight = "100 700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Source Serif 4"
+url = "app/static/fonts/SourceSerif4.woff2"
+weight = "200 900"
+style = "normal"
+
+[theme.sidebar]
+backgroundColor = "#EFEBE3"
