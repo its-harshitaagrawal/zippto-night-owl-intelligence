@@ -17,7 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PUB = ROOT / "data" / "public"
 DB = ROOT / "data" / "model" / "night_owl.duckdb"
 REP = ROOT / "reports"
-EXPECTED_FILES = {"orders_daily.csv", "orders_hourly.csv", "store_nights.csv", "experiment_groups.csv", "manifest.json"}
+EXPECTED_FILES = {"orders_daily.csv", "orders_hourly.csv", "store_nights.csv", "experiment_groups.csv", "manifest.json",
+                  "repeat_rate.csv"}  # 27 Dec: customer counts for the filterable repeat rate (src/build_repeat_rate.py)
 MIN_ORDERS = 10
 private = pytest.mark.skipif(not DB.exists(), reason="private database not present (public clone)")
 

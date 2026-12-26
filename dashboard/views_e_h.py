@@ -1,10 +1,12 @@
 """Sections E, F and the methods page: customers, the free-delivery experiment, methods & data."""
 import json
+from datetime import timedelta
 
 import plotly.graph_objects as go
 import streamlit as st
 
 import data as D
+import filters as F
 import theme as T
 from theme import inr, lakh, num, pct
 
@@ -29,9 +31,62 @@ def _p(p):
     return "p < 0.001" if p < 0.001 else f"p = {p:.3f}" if p < 0.1 else f"p = {p:.2f}"
 
 
+def _repeat_weeks(f):
+    """Whole weeks for the selected period, or (None, reason). Never swaps in a different period."""
+    w0, w1 = D.weeks_for(f.d0, f.d1)
+    whole = f.d0 == F.week_start(w0) and f.d1 == F.week_start(w1) + timedelta(days=6)
+    if not whole:
+        return None, ("The repeat rate is not available for these dates: it is pre-computed for whole weeks "
+                      "(Monday to Sunday) only. Choose a period by weeks.")
+    if w1 < 9:
+        return None, "There are no night orders in this period: night delivery started in week 9 (28 Sep 2026)."
+    note = (f" Weeks {w0}–8 have no night orders (night delivery started in week 9), so this is the same as weeks 9–{w1}."
+            if w0 < 9 else "")
+    return (max(w0, 9), w1, note), None
+
+
+def _repeat_rate_block(f):
+    st.markdown("### Repeat rate for your filters")
+    T.band("actual", "Measured · follows the city, period, experiment group and hour band filters")
+    night = [b for b in f.bands if b in D.NIGHT_BANDS]
+    day = [b for b in f.bands if b not in D.NIGHT_BANDS]
+    msg = None
+    if not f.cities or not f.groups:
+        msg = "Pick at least one city and one experiment group in the filters on the left."
+    elif not night:
+        msg = ("Not applicable for day hour bands: the repeat rate counts night orders only. "
+               "Choose 00–02 and/or 02–04.") if day else "Pick at least one night hour band (00–02 or 02–04)."
+    weeks, why = _repeat_weeks(f)
+    if msg is None and why:
+        msg = why
+    if msg is None:
+        w0, w1, wnote = weeks
+        res = D.repeat_rate(cities=f.cities, groups=f.groups, bands=night, w0=w0, w1=w1)
+        if res is None:
+            msg = "Not available: this selection includes a group of fewer than 10 customers, which is not published."
+    if msg:
+        T.note(msg)
+        return
+    c, r, rate = res
+    scope = (f"{', '.join(f.cities) if len(f.cities) < 4 else 'All cities'} · "
+             f"{' and '.join(D.GROUP_LABEL[g] for g in f.groups) if len(f.groups) < 2 else 'both groups'} · "
+             f"{' + '.join(night) if len(night) < 2 else '00–04 (both night bands)'} · weeks {w0}–{w1}")
+    T.figures([("Night repeat rate", pct(rate, 2), f"{num(r)} of {num(c)} night customers ordered 2+ times"),
+               ("Selection", f"weeks {w0}–{w1}", scope)])
+    T.note("Definition (approved, unchanged): of customers with at least 1 delivered night order in the selected "
+           "cities, experiment groups, night hour bands and weeks, the share with 2 or more delivered night orders "
+           "in that same selection. With no filters it is the official 85.72%. <b>Shorter week ranges usually give "
+           "lower repeat rates</b>, because customers have less time to order again."
+           + (" Day hour bands are not applicable and are left out." if day else "") + wnote
+           + " Source: data/public/repeat_rate.csv (customer counts only; groups under 10 suppressed).")
+
+
 # =============================================================================== E. Customers
 def customers():
-    _fixed_sidebar()
+    f = F.sidebar(uses=("city", "period", "group", "band"),
+                  note="These filters apply only to the block <b>Repeat rate for your filters</b>. Everything else on "
+                       "this page comes from private customer-level analysis that is published only as fixed totals: "
+                       "all cities, since launch.")
     T.masthead("Customers assigned to the test: 42,000 · night customers since launch")
     T.kicker("E · Customer behaviour")
     seg = D.report(7, "segments").set_index("segment")
@@ -55,6 +110,8 @@ def customers():
         ("Repeat within 28 days", pct(rw.loc[28, "repeat_rate"]), f"{num(rw.loc[28, 'eligible'])} eligible customers"),
         ("Active again in a later week", f"{pct(pooled.min(), 0)}–{pct(pooled.max(), 0)}", "flat from week 1 to week 7"),
     ])
+
+    _repeat_rate_block(f)
 
     c1, c2 = st.columns([1.05, 1], gap="large")
     with c1:

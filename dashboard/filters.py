@@ -7,12 +7,13 @@ from datetime import timedelta
 
 import streamlit as st
 
-from data import CITIES, FIRST, GROUP_LABEL, GROUPS, LAST, LAUNCH
+from data import CITIES, FIRST, GROUP_LABEL, GROUPS, HOUR_BANDS, LAST, LAUNCH
 
 PERIODS = ["Since launch", "All 16 weeks", "Weeks", "Dates"]
 SLOT_LABEL = {"night": "Night (00–04 IST)", "day": "Day"}
+BANDS = HOUR_BANDS          # IST hour the order was placed; 00–02 and 02–04 are the two halves of the night slot
 DEFAULTS = {"cities": CITIES, "period": "Since launch", "weeks": (9, 16), "dates": (LAUNCH, LAST),
-            "slots": ["night", "day"], "groups": GROUPS}
+            "slots": ["night", "day"], "groups": GROUPS, "bands": list(BANDS)}
 
 
 @dataclass
@@ -23,6 +24,12 @@ class Filters:
     slots: list
     groups: list
     period_label: str
+    bands: list = None
+
+    @property
+    def hours(self):
+        """The IST hours inside the selected hour bands."""
+        return sorted(h for b in (self.bands or list(BANDS)) for h in BANDS[b])
 
     @property
     def is_default(self):
@@ -89,6 +96,10 @@ def sidebar(uses=("city", "period", "slot", "group"), note=None):
         v = sb.pills("Experiment group", GROUPS, selection_mode="multi", key="w_groups",
                      format_func=GROUP_LABEL.get)
         _save("groups", list(v))
+    if "band" in uses:
+        _restore("bands", force)
+        v = sb.pills("Hour band (IST)", list(BANDS), selection_mode="multi", key="w_bands")
+        _save("bands", [b for b in BANDS if b in v])
     if note:
         sb.html(f'<div class="no-note">{note}</div>')
     sb.button("Reset filters", on_click=reset, type="tertiary")
@@ -111,15 +122,17 @@ def current():
     else:
         d0, d1 = s.f_dates
         label = f"{d0:%d %b} – {d1:%d %b %Y}"
-    return Filters(list(s.f_cities), d0, d1, list(s.f_slots), list(s.f_groups), label)
+    return Filters(list(s.f_cities), d0, d1, list(s.f_slots), list(s.f_groups), label, list(s.f_bands))
 
 
 def require(f, need=("cities", "slots", "groups")):
     """Stop the section politely if a filter has nothing selected."""
-    empty = [n for n, label in [("cities", "a city"), ("slots", "a time of day"), ("groups", "an experiment group")]
+    empty = [n for n, label in [("cities", "a city"), ("slots", "a time of day"), ("groups", "an experiment group"),
+                                ("bands", "an hour band")]
              if n in need and not getattr(f, n)]
     if empty:
         st.info("Pick at least " + " and ".join(
-            {"cities": "one city", "slots": "one time of day", "groups": "one experiment group"}[n] for n in empty)
+            {"cities": "one city", "slots": "one time of day", "groups": "one experiment group",
+             "bands": "one hour band"}[n] for n in empty)
             + " in the filters on the left.")
         st.stop()

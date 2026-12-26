@@ -162,3 +162,16 @@ def test_flip_point_block_renders_with_warnings_and_limits():
     at.radio(key="sim_fp_fee").set_value("uniform25").run()
     at.radio(key="sim_fp_period").set_value("since_launch").run()
     assert not at.exception
+
+
+def test_cfo_memo_one_store_flip_point_matches_the_calculation():
+    """The memo's Gurugram/Hyderabad one-store figures must be the Flip Point's own output, rounded."""
+    memo = (ROOT / "docs" / "cfo_memo.md").read_text(encoding="utf-8")
+    fp = S.flip_point(D.public("store_nights"), D.public("orders_daily"))
+    for city in ("Gurugram", "Hyderabad"):
+        r = fp[(fp.city == city) & (fp.stores_kept == 1)].iloc[0]
+        need_per_night = (r.orders_kept + r.required_transfer * r.orders_closed) / r.nights
+        assert r.kept_store_ids in memo
+        assert f"{100 * r.required_transfer:.1f}%" in memo
+        assert f"{need_per_night:.0f}" in memo and f"{int(r.max_orders_per_store_night)}" in memo
+        assert need_per_night > r.max_orders_per_store_night          # why the memo says "not demonstrated"

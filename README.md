@@ -41,16 +41,16 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | Section | What it answers |
 |---|---|
 | **Overview** | The verdict in one screen: orders, net GMV, night share, order value, margin per order (night vs day, with the official formula alongside), repeat rate, on-time rate, the free-delivery test's net effect, and the call for each city |
-| **Night vs day** | How a night order differs: basket, rider cost, store cost, refunds, on-time, orders by hour, margin week by week |
+| **Night vs day** | How a night order differs: basket, rider cost, store cost, refunds, on-time, orders by hour and by hour band, margin week by week |
 | **Cities** | Margin per night order by city, and why: every city earns about ₹45–47 per order before the store cost, so volume decides the result |
 | **Store-nights** | All 896 store-nights in a heatmap, actual orders vs break-even per store, and the spread of profit and loss |
-| **Customers** | Segments, weekly return by first-order week, repeat windows, and the day-order spillover check (marked as observational) |
+| **Customers** | Segments, a night repeat rate that follows the city, week, group and night hour-band filters, weekly return by first-order week, repeat windows, and the day-order spillover check (marked as observational) |
 | **Free delivery test** | Group sizes and balance, lift with 95% confidence intervals, the weekly fade, the break-even lift, and why the extra orders did not pay |
 | **Decision simulator** | What weeks 17–20 (23 Nov – 20 Dec 2026, forecast from data up to 22 Nov 2026) would look like under your own choices (below) |
 | **Ask the data** | Questions typed in plain English, answered only with the approved calculations (below) |
 | **Methods & data** | Definitions, data sources, privacy rules, how the numbers are checked, and what is deliberately not shown |
 
-**Filters** (city, period by weeks or dates, experiment group) sit in the sidebar and keep their values as you move between sections. Each section says which filters it uses.
+**Filters** (city, period by weeks or dates, experiment group, and hour band: 00–02, 02–04, 04–11, 11–17, 17–24) sit in the sidebar and keep their values as you move between sections. Each section says which filters it uses.
 
 [![Store-night profitability](docs/screenshots/dashboard_store_nights.png)](https://night-owl.streamlit.app/store-nights)
 
@@ -86,7 +86,7 @@ Type a question in plain English, for example "Which city loses the most per nig
 
 ## How the results were checked
 
-- **1,135 automated tests** (`tests/`; `python -m pytest` on 27 Dec 2026: 1,129 passed, 6 skipped, 0 failed), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, the Ask the data question bank, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
+- **1,152 automated tests** (`tests/`; `python -m pytest` on 27 Dec 2026: 1,146 passed, 6 skipped, 0 failed), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, the Ask the data question bank, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
 - **Pandas vs SQL**: key numbers are computed twice, once in Python and once in a separate DuckDB SQL file, and must match exactly.
 - **Reconciliations**: raw rows, cost pools and scenario baselines must add up across stages.
 - **Re-run on a second machine**: every stage was run on the analyst's own PC with the pinned versions and produced identical output.

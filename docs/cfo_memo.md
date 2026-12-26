@@ -21,6 +21,8 @@ To: CFO · From: Harshita Agrawal, Data Analyst · Data: 3 Aug – 22 Nov 2026 (
 | Mumbai | 4-week pilot with 3 stores: modelled +₹57,990 | **Untested**: no store has ever closed | Under 51 orders per open store-night, or slower deliveries or more refunds: reopen the 4th store |
 | Gurugram, Hyderabad | Pause: avoids a modelled loss of ₹2,93,875 | Modelled | Reopen only with a plan that reaches about 50 orders per store-night |
 
+**Could one store each keep Gurugram and Hyderabad open?** *(Flip Point, observed weeks 13–16, today's fee mix)*. Keeping only SGUR01 breaks even if 40.5% of the 3 closed stores' orders move to it; for SHYD03 it is 37.9%. That store would then need 51 (Gurugram) and 47 (Hyderabad) orders a night, but no store-night in either city has ever had more than 35 and 34. So one store per city is not demonstrated, and the pause stands. The transfer share itself is untested.
+
 Do not shorten night hours. With a fixed store cost, closing at 03:00 makes the modelled loss worse (−₹65,487). The stop-rule thresholds are proposed management rules, not results.
 
 ## Risks

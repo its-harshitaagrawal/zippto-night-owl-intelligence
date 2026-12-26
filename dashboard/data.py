@@ -78,6 +78,37 @@ def hourly(cities=CITIES, w0=9, w1=16, slots=("night", "day")):
     return h[h["city"].isin(list(cities)) & h["week"].between(w0, w1) & h["slot"].isin(list(slots))]
 
 
+HOUR_BANDS = {"00–02": range(0, 2), "02–04": range(2, 4), "04–11": range(4, 11), "11–17": range(11, 17), "17–24": range(17, 24)}
+
+
+def band_totals(cities=CITIES, w0=9, w1=16, bands=tuple(HOUR_BANDS)):
+    """Totals by hour band from the hourly table (whole weeks, both experiment groups), per-order rates from sums."""
+    h = hourly(cities=cities, w0=w0, w1=w1).copy()
+    h["band"] = h["hour"].map({hr: b for b, r in HOUR_BANDS.items() for hr in r})
+    t = totals(h[h["band"].isin(list(bands))], "band").reindex([b for b in HOUR_BANDS if b in bands])
+    t[SUMS] = t[SUMS].fillna(0.0)          # a band with no orders (e.g. 04–06 has none): zero, not missing
+    return t
+
+
+NIGHT_BANDS = ("00–02", "02–04")
+
+
+def repeat_rate(cities=CITIES, groups=GROUPS, bands=NIGHT_BANDS, w0=9, w1=16):
+    """Night repeat rate inside a selection (approved Q8 definition, applied to the selection), from the
+    pre-computed public table. Cities and groups are added together (each night customer orders in one city and
+    one group only, checked when the table is built); the band selection and week range are looked up, never summed.
+    Returns (customers, repeat_customers, rate) or None when any needed row is suppressed (under 10)."""
+    bands = [b for b in NIGHT_BANDS if b in bands]
+    key = "00-04" if len(bands) == 2 else bands[0].replace("–", "-")
+    t = public("repeat_rate")
+    t = t[(t.band == key) & (t.week_from == w0) & (t.week_to == w1) & t.city.isin(list(cities))
+          & t.experiment_group.isin(list(groups))]
+    if len(t) != len(cities) * len(groups) or t.suppressed.any():
+        return None
+    c, r = int(t.customers.sum()), int(t.repeat_customers.sum())
+    return c, r, (r / c if c else float("nan"))
+
+
 def store_nights(cities=CITIES, d0=LAUNCH, d1=LAST):
     s = public("store_nights")
     s = s[s["city"].isin(list(cities)) & (s["date"] >= d0) & (s["date"] <= d1)].copy()

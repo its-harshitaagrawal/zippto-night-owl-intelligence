@@ -128,9 +128,10 @@ def _waterfall(row, name, height=330):
 
 # =============================================================================== B. Night vs day
 def night_vs_day():
-    f = F.sidebar(uses=("city", "period", "group"),
+    f = F.sidebar(uses=("city", "period", "group", "band"),
                   note="This section always compares night with day, so the time-of-day filter is not used. "
-                       "The hourly chart is by whole weeks and cannot be split by experiment group.")
+                       "The hour-band filter applies to the hourly chart and the hour-band table: these are by whole "
+                       "weeks and cannot be split by experiment group.")
     F.require(f, ("cities", "groups"))
     T.masthead(f"{', '.join(f.cities) if len(f.cities) < 4 else 'All cities'} · {f.period_label}")
     T.kicker("B · Night vs day")
@@ -188,6 +189,7 @@ def night_vs_day():
         st.markdown("### Orders by hour of day (IST)")
         w0, w1 = D.weeks_for(f.d0, f.d1)
         h = D.hourly(cities=f.cities, w0=w0, w1=w1)
+        h = h[h["hour"].isin(f.hours)]
         hh = h.groupby(["hour", "slot"])["orders"].sum().reset_index()
         fig = go.Figure()
         for slot, col, name in [("night", T.NIGHT, "Night (00–04)"), ("day", T.DAY, "Day")]:
@@ -197,7 +199,10 @@ def night_vs_day():
         T.chart(fig, 300, xaxis=dict(title="Hour starting (IST)", dtick=2, range=[-0.6, 23.6]),
                 yaxis=dict(title="Delivered orders"), bargap=0.15)
         T.note(f"Weeks {w0}–{w1}{' (whole weeks covering your dates)' if (f.d0, f.d1) != (F.week_start(w0), F.week_start(w1) + pd.Timedelta(days=6).to_pytimedelta()) else ''}"
-               f". No orders at all between 04:00 and 06:00 IST. Both experiment groups.")
+               f". No orders at all between 04:00 and 06:00 IST. Both experiment groups."
+               + ("" if len(f.bands) == len(F.BANDS) else f" Hour bands shown: {', '.join(f.bands)}."))
+
+        _hour_band_table(f, w0, w1)
 
         st.markdown("### Margin per order, week by week")
         w = D.totals(D.daily(cities=f.cities, d0=f.d0, d1=f.d1, groups=f.groups), ["week", "slot"]).reset_index()
@@ -209,6 +214,26 @@ def night_vs_day():
                             hovertemplate=name + " · week %{x}<br>₹%{y:,.2f} per order<extra></extra>")
         _hline0(fig)
         T.chart(fig, 280, xaxis=dict(title="Week", dtick=1), yaxis=dict(title="₹ per order", tickprefix="₹"))
+
+
+def _hour_band_table(f, w0, w1):
+    st.markdown("### By hour band (IST)")
+    if not f.bands:
+        T.note("Pick at least one hour band in the filters on the left.")
+        return
+    b = D.band_totals(cities=f.cities, w0=w0, w1=w1, bands=f.bands)
+    allb = D.band_totals(cities=f.cities, w0=w0, w1=w1)
+    total = allb["orders"].sum()
+    rows = [[f'<b style="white-space:nowrap">{band}</b>', num(r["orders"]), pct(r["orders"] / total, 1) if total else "n/a",
+             inr(r["aov"], 2) if r["orders"] else "n/a", inr(r["net_revenue_per_order"], 2) if r["orders"] else "n/a",
+             inr(r["rider_per_order"], 2) if r["orders"] else "n/a", inr(r["store_per_order"], 2) if r["orders"] else "n/a",
+             _m(r["cm_per_order"], 2) if r["orders"] else "n/a", _m(r["contribution_margin"], 0)]
+            for band, r in b.iterrows()]
+    T.table(rows, ["Band", "Orders", "Share of orders", "Order value", "Net revenue / order", "Rider / order",
+                   "Store cost / order", "CM / order", "Total CM"], numeric=tuple(range(1, 9)))
+    T.note(f"Weeks {w0}–{w1}, both experiment groups, approved definitions (per-order values = band totals ÷ band "
+           "orders). 00–02 and 02–04 are the night slot and carry the ₹2,300 store-night cost; day bands carry none. "
+           "04–11 has no orders before 06:00. Share of orders is out of all five bands.")
 
 
 # =============================================================================== C. Cities
