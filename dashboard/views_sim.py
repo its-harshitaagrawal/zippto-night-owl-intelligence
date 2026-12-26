@@ -8,7 +8,7 @@ import simulator as S
 import theme as T
 from theme import inr, lakh, num, pct
 
-CUSTOM = "Custom (your own settings)"
+CUSTOM = S.CUSTOM
 KEYS = {  # widget key -> Scenario field
     "sim_offer": "offer", "sim_fee": "fee", "sim_lift": "lift", "sim_ret": "store_retention",
     "sim_close": "close_hour", "sim_hshift": "hour_shift", "sim_cbh": "cost_by_hours", "sim_nights": "nights_per_week",
@@ -43,7 +43,8 @@ def _on_preset():
 
 def _restore():
     defaults = _ui_values(S.Scenario())
-    defaults.update({"sim_rider": 58.0, "sim_pack": 7.0, "sim_preset": list(S.PRESETS)[0]})
+    defaults.update({"sim_rider": 58.0, "sim_pack": 7.0, "sim_preset": list(S.PRESETS)[0],
+                     "sim_fp_period": "recent", "sim_fp_fee": "observed"})
     for k, val in defaults.items():
         if k not in st.session_state:
             st.session_state[k] = st.session_state.get("keep_" + k, val)
@@ -62,13 +63,7 @@ def _keep():
 
 
 def _scenario():
-    s = st.session_state
-    return S.Scenario(
-        stores={c: int(s[STORE_KEY.format(c)]) for c in D.CITIES}, offer=s.sim_offer, fee=float(s.sim_fee),
-        lift=s.sim_lift, store_retention=s.sim_ret / 100, close_hour=int(s.sim_close), hour_shift=s.sim_hshift / 100,
-        cost_by_hours=bool(s.sim_cbh), nights_per_week=int(s.sim_nights), night_shift=s.sim_nshift / 100,
-        demand_change=s.sim_demand / 100, rider_per_order=float(s.sim_rider) if s.sim_rider_on else None,
-        packaging_per_order=float(s.sim_pack) if s.sim_pack_on else None, store_cost_per_night=float(s.sim_store_cost))
+    return S.scenario_from_widgets(st.session_state)
 
 
 def _assumptions(sc, inp):
@@ -106,11 +101,13 @@ def _assumptions(sc, inp):
 
 def simulator():
     st.sidebar.html('<div class="no-kicker" style="margin-top:0">Filters</div><div class="no-note">The simulator '
-                    'covers all four cities for the next four weeks (weeks 17–20). Its settings are on the page.</div>')
-    T.masthead("Next 4 weeks (weeks 17–20) · built on the Stage 8 forecast and the Stage 10 engine")
+                    'covers all four cities for weeks 17–20: 23 Nov – 20 Dec 2026, forecast from data up to 22 Nov 2026. '
+                    'Its settings are on the page.</div>')
+    T.masthead("Weeks 17–20 (23 Nov – 20 Dec 2026, forecast from data up to 22 Nov) · Stage 8 forecast, Stage 10 engine")
     T.kicker("G · Decision simulator")
     st.markdown("# What would make night delivery pay?")
-    T.lede("Start from what was measured, change the levers, and see what the next four weeks would look like. "
+    T.lede("Start from what was measured, change the levers, and see what weeks 17–20 (23 Nov – 20 Dec 2026) would "
+           "have looked like, based on data up to 22 Nov 2026. "
            "Measured inputs, your assumptions and simulated results are kept apart and labelled.")
     inp, comps = D.engine_inputs(), D.components()
     sn = D.store_nights()
@@ -171,7 +168,7 @@ def simulator():
     delta = tot["contribution_margin"] - base["contribution_margin"].sum()
 
     with right:
-        T.band("sim", "Simulated · weeks 17–20")
+        T.band("sim", "Simulated · 23 Nov – 20 Dec 2026")
         open_ = res[res.night_stores > 0]
         m_per = open_["margin_before_store_cost"].sum() / open_["orders"].sum() if open_["orders"].sum() else float("nan")
         per_sn = tot["orders"] / tot["store_nights"] if tot["store_nights"] else float("nan")
@@ -229,7 +226,7 @@ def simulator():
         T.chart(fig, 240, xaxis=dict(title="Orders per store-night", rangemode="tozero"),
                 yaxis=dict(autorange="reversed", showgrid=False))
 
-    st.markdown("### City detail, weeks 17–20")
+    st.markdown("### City detail, weeks 17–20 (23 Nov – 20 Dec 2026)")
     rows = []
     for _, x in res.iterrows():
         rows.append([f"<b>{x.city}</b>", num(x.night_stores), num(x.orders), inr(x.net_revenue), inr(x.rider_cost),
@@ -249,3 +246,155 @@ def simulator():
            "revenue, rider, packaging and refund loss per order for each experiment group since launch; the "
            "free-delivery lift from the experiment; ₹2,300 per store-night. Not modelled: any effect of the levers "
            "on delivery times, refunds or day orders, because none was measured.")
+
+    forecast_section()
+    flip_point_section(sc, inp)
+
+
+def forecast_section():
+    st.markdown("## The forecast the simulator starts from")
+    T.lede("Night orders per week: actual for weeks 9–16, then the Stage 8 forecast for weeks 17–20 "
+           "(23 Nov – 20 Dec 2026, based on data up to 22 Nov 2026), with its 95% interval.")
+    act = D.daily(slots=("night",)).groupby(["city", "week"])["orders"].sum().reset_index()
+    fc = D.report(8, "forecast_weekly")
+    fig = go.Figure()
+    for c in D.CITIES:
+        a, f = act[act.city == c], fc[fc.city == c]
+        col = T.CITY[c]
+        fig.add_scatter(x=list(f.week) + list(f.week[::-1]), y=list(f.high_95) + list(f.low_95[::-1]),
+                        fill="toself", fillcolor=col, opacity=0.13, mode="lines", line=dict(width=0), hoverinfo="skip",
+                        showlegend=False)
+        fig.add_scatter(x=a.week, y=a.orders, mode="lines+markers", name=c, line=dict(color=col, width=2),
+                        marker=dict(size=7), hovertemplate=c + " · week %{x}<br>%{y:,} night orders (actual)<extra></extra>")
+        fig.add_scatter(x=[a.week.iloc[-1]] + list(f.week), y=[a.orders.iloc[-1]] + list(f.forecast_orders),
+                        mode="lines", line=dict(color=col, width=2, dash="dot"), showlegend=False,
+                        customdata=[[a.orders.iloc[-1], a.orders.iloc[-1]]] + f[["low_95", "high_95"]].values.tolist(),
+                        hovertemplate=c + " · week %{x}<br>%{y:,.0f} forecast (95%: %{customdata[0]:,.0f}–"
+                                          "%{customdata[1]:,.0f})<extra></extra>")
+    fig.add_vrect(x0=16.5, x1=20.5, fillcolor=T.PANEL, opacity=0.5, line_width=0, layer="below")
+    fig.add_annotation(x=18.5, y=1, yref="paper", text="Forecast", showarrow=False, yanchor="bottom",
+                       font=dict(size=12, color=T.MUTED))
+    T.chart(fig, 340, xaxis=dict(title="Week", dtick=1, range=[8.6, 20.6]),
+            yaxis=dict(title="Night orders per week", rangemode="tozero"))
+    tot = D.report(8, "forecast_4wk_totals")
+    bt = D.report(8, "backtest_summary").query("chosen").iloc[0]
+    T.note(f"Forecast method: {bt.method.lower()}, chosen by backtest (WAPE {pct(bt.mean_wape, 2)}). Weeks 17–20 total: "
+           f"{num(tot.forecast_orders_4wk.sum())} night orders. Solid = actual, dotted = forecast, shading = 95% "
+           "interval. A forecast, not an observed result.")
+
+
+# ============================================================================ the Flip Point
+FP_PERIOD = {"recent": "Weeks 13–16 (26 Oct – 22 Nov)", "since_launch": "Weeks 9–16 (since launch)"}
+FP_FEE = {"observed": "As it ran: half the customers had free delivery", "uniform25": "₹25 fee for everyone"}
+
+
+def _fp_pct(r):
+    return "–" if r != r else "none needed" if r <= 0 else f"{r * 100:.0f}%"
+
+
+def flip_point_section(sc, inp):
+    st.markdown("## The Flip Point")
+    T.lede("Don't guess which stores to close. Calculate what must be true for the decision to work: the share of a "
+           "closed store's night orders that must move to the stores that stay open for the city to break even.")
+    st.warning("**Demand transfer is unknown.** The model calculates the retention required for break-even; it does "
+               "not predict how many customers will actually transfer to the remaining stores. Delivery-time effects, "
+               "service coverage and rider-capacity effects from store consolidation are not established by the "
+               "historical data.")
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        st.radio("Period the calculation uses", list(FP_PERIOD), key="sim_fp_period", format_func=FP_PERIOD.get,
+                 help="Weeks 13–16 is after the free-delivery novelty faded, so it is the default.")
+    with c2:
+        lift = float(inp["lift_late"].iloc[0])
+        st.radio("Delivery fee", list(FP_FEE), key="sim_fp_fee", format_func=FP_FEE.get,
+                 help=f"₹25 for everyone uses the control group's margin per order and removes the measured recent "
+                      f"lift ({pct(lift)}) from the free group's orders, as the simulator above does.")
+    weeks = S.FLIP_PERIODS[st.session_state.sim_fp_period]
+    fp = S.flip_point(D.public("store_nights"), D.public("orders_daily"), weeks=weeks, fee=st.session_state.sim_fp_fee,
+                      lift=lift, store_cost=sc.store_cost_per_night, rider_per_order=sc.rider_per_order,
+                      packaging_per_order=sc.packaging_per_order)
+    closing = fp[fp.stores_closed > 0]
+    nights = int(fp["nights"].iloc[0])
+    T.note(f"Stores are kept busiest first (by night orders in the period). Break-even uses each city's margin per "
+           f"order before store cost over the {nights} nights, the {inr(sc.store_cost_per_night)} store-night cost and "
+           f"the cost settings above. Moved orders are assumed to earn the same margin as the city's other orders.")
+
+    # ---- frontier: one small panel per city, bars = required transfer, line = 100% boundary
+    from plotly.subplots import make_subplots
+    cap = 1.25
+    fig = make_subplots(rows=1, cols=4, shared_yaxes=True, subplot_titles=D.CITIES, horizontal_spacing=0.03)
+    for i, c in enumerate(D.CITIES, start=1):
+        x = closing[closing.city == c].sort_values("stores_kept")
+        sel = sc.stores[c]
+        ys, cols, txt, line = [], [], [], []
+        for _, r in x.iterrows():
+            v = r["required_transfer"]
+            ys.append(min(max(v, 0), cap))
+            cols.append(T.ACCENT if r["status"] == "Possible" else "#D99A8E" if r["status"] == "Not possible"
+                        else T.CITY[c])
+            txt.append("none" if r["status"] == "Already profitable" else
+                       f"{v * 100:.0f}%" if v <= cap else f"{v * 100:.0f}% ↑")
+            line.append(3 if r["stores_kept"] == sel else 0)
+        fig.add_bar(x=[f"Keep {k}" for k in x.stores_kept], y=ys, marker_color=cols, text=txt, textposition="outside",
+                    textfont=dict(size=11, color=T.INK), constraintext="none", cliponaxis=False, marker_line=dict(color=T.INK, width=line), showlegend=False,
+                    customdata=x[["orders_closed", "break_even_per_store_night"]].values,
+                    hovertemplate=c + " · %{x}<br>%{text} of the closed stores' orders must move<br>"
+                                  "%{customdata[1]:.1f} orders per kept store-night needed<extra></extra>",
+                    row=1, col=i)
+        fig.add_hline(y=1, line_dash="dot", line_color=T.LOSS, line_width=1, row=1, col=i)
+    fig.add_annotation(x=0, xref="paper", y=1, yref="y", text="100%: every closed-store order moves",
+                       showarrow=False, xanchor="left", yshift=9, font=dict(size=11, color=T.LOSS))
+    fig.update_yaxes(tickformat=".0%", range=[0, cap + 0.18])
+    T.chart(fig, 330, bargap=0.35, margin=dict(l=8, r=8, t=40, b=8))
+    T.note("Bar = share of the closed stores' orders that must move to the kept stores for the city's night margin to "
+           "reach zero over the period. Green: possible (100% or less). Pink: not possible under these assumptions, "
+           "because even every closed-store order would not be enough (bars above 125% are cut off, marked ↑). "
+           "“none” means the kept stores already cover their cost without any transfer. The outlined bar is the "
+           "store count set in the simulator.")
+
+    # ---- table
+    rows = []
+    order = closing.assign(_c=closing.city.map(D.CITIES.index)).sort_values(["_c", "stores_kept"],
+                                                                           ascending=[True, False])
+    for _, r in order.iterrows():
+        cm = S.flip_cm(r, sc.store_retention, sc.store_cost_per_night)
+        above = r["break_even_per_store_night"] / r["max_orders_per_store_night"] - 1
+        sim = (r.orders_kept + sc.store_retention * r.orders_closed) / (r.stores_kept * r.nights)
+        rows.append([f"<b>{r.city}</b>", f"{r.stores_kept} of {r.stores_kept + r.stores_closed}",
+                     num(r.orders_kept), num(r.orders_closed), inr(r.margin_per_order, 2),
+                     f"{r.break_even_per_store_night:.1f}", f"<b>{_fp_pct(r.required_transfer)}</b>", r.status,
+                     f"{r.max_orders_per_store_night:.0f}",
+                     (f'<span class="no-neg">+{above * 100:.0f}%</span>' if above > 0 else "within"),
+                     (f'<span class="no-neg">{sim:.1f} (+{(sim / r.max_orders_per_store_night - 1) * 100:.0f}%)</span>'
+                      if sim > r.max_orders_per_store_night else f"{sim:.1f}"),
+                     f'<span class="{T.money_class(cm)}">{inr(cm)}</span>'])
+    T.table(rows, ["City", "Stores kept", "Orders, kept stores", "Orders, closed stores", "Margin / order",
+                   "Orders per store-night to break even", "Required transfer", "Status",
+                   "Busiest store-night so far", "Break-even vs busiest",
+                   f"Orders per kept store-night if {pct(sc.store_retention, 0)} move",
+                   f"Night CM if {pct(sc.store_retention, 0)} move"],
+            numeric=(2, 3, 4, 5, 6, 8, 9, 10, 11))
+    T.note(f"Orders and CM cover the {nights} nights of the chosen period. The last two columns use the simulator's "
+           f"retention setting ({pct(sc.store_retention, 0)}), which is an assumption. Red figures are above "
+           "the busiest store-night so far (% above it in brackets). “Busiest store-night so far” is an observed "
+           "benchmark since launch, not a proven capacity limit.")
+
+    # ---- capacity warning for the store counts set in the simulator
+    warn = []
+    for c in D.CITIES:
+        k = sc.stores[c]
+        r = closing[(closing.city == c) & (closing.stores_kept == k)]
+        if r.empty:
+            continue
+        r = r.iloc[0]
+        sim = (r.orders_kept + sc.store_retention * r.orders_closed) / (k * r.nights)
+        need = r.break_even_per_store_night
+        mx = r.max_orders_per_store_night
+        if max(sim, need) > mx:
+            warn.append(f"**{c}, {k} store{'s' if k > 1 else ''}:** average {r.avg_orders_per_store_night:.1f} orders "
+                        f"per store-night in the period, busiest {mx:.0f}. Your retention setting gives {sim:.1f} per kept "
+                        f"store-night ({(sim / mx - 1) * 100:+.0f}% vs the busiest) and break-even needs {need:.1f} "
+                        f"({(need / mx - 1) * 100:+.0f}%).")
+    if warn:
+        st.warning("**Beyond anything observed.** " + " ".join(warn) + " The busiest store-night is an observed "
+                   "benchmark, not a known capacity limit, but no store has handled this volume so far.")

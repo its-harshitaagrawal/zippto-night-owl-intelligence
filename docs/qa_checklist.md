@@ -1,6 +1,6 @@
 # Stage 15: final quality-assurance checklist
 
-Analyst: Harshita Agrawal. Run: `python src/qa_audit.py` (results saved to `reports/stage15/qa_results.csv`). `tests/test_qa.py` fails the test suite if any of the 15 checks fails, so the audit re-runs with every `python -m pytest` (113 tests).
+Analyst: Harshita Agrawal. Run: `python src/qa_audit.py` (results saved to `reports/stage15/qa_results.csv`). `tests/test_qa.py` fails the test suite if any of the 15 checks fails, so the audit re-runs with every `python -m pytest` (147 tests: 147 collected, 147 passed on 25 Dec 2026).
 
 **How this audit differs from the earlier tests.** Wherever possible, each check recomputes the result from the **raw files** or by a **different calculation** from the one that produced it. Examples: delivered orders are recounted straight from `orders.csv`; every order's contribution margin is recomputed from `cost_sheet.json` and `cost_rider_by_hour.csv`; the experiment lift and confidence interval are recomputed with a fresh query and compared with Stage 6.
 
@@ -28,7 +28,7 @@ Analyst: Harshita Agrawal. Run: `python src/qa_audit.py` (results saved to `repo
 
 | Check | How | Status |
 |---|---|---|
-| Hand calculation of one order | `src/spot_check.py`, then redo the arithmetic with a calculator (Stage 12) | Script output matched on the analyst's PC; calculator check to be confirmed by the analyst |
+| Hand calculation of one order | `src/spot_check.py`, then redo the arithmetic with a calculator (Stage 12) | Done 25 Dec 2026: the script printed the same order and inputs on the analyst's PC, and the analyst's calculator result (−68.795) matches the model (−68.80). Details in `docs/ai_judgment.md` section 4 |
 | Public repository has no private data | `src/check_public_safe.py` before every push; signed-out check of the live repo | PASS: raw data, database and customer-level files return "not found" on GitHub |
 | PDF report | Every page rendered and reviewed for layout, captions and numbers | Done (32 pages) |
 | Dashboard | Every page renders in an automated test (`tests/test_dashboard.py`); run locally and compared with the report | Done on the analyst's PC (Stage 9–10) |

@@ -44,6 +44,18 @@ def report(stage, name):
     return pd.read_csv(REPORTS / f"stage{stage}" / f"{name}.csv")
 
 
+def on_time_benchmark(cities=CITIES, groups=GROUPS):
+    """Since launch: on time against each slot's own promise, and within a common 10 minutes."""
+    t = pd.read_csv(REPORTS / "ontime" / "on_time_benchmark.csv")
+    t = t[t.city.isin(cities) & t.experiment_group.isin(groups)]
+    g = t.groupby("slot")[["orders", "on_time_orders", "within_10_orders", "delivered_minutes_sum"]].sum()
+    g["promise"] = t.groupby("slot")["promise_min"].first()
+    g["on_time_rate"] = g.on_time_orders / g.orders
+    g["within_10_rate"] = g.within_10_orders / g.orders
+    g["avg_minutes"] = g.delivered_minutes_sum / g.orders
+    return g
+
+
 def offer_value(item):
     t = report(6, "offer_economics").set_index("item")["value"]
     return float(t[item])

@@ -18,6 +18,7 @@ import theme  # noqa: E402  (after set_page_config)
 import views_a_d as v1  # noqa: E402
 import views_e_h as v2  # noqa: E402
 import views_sim as v3  # noqa: E402
+import views_ask as v4  # noqa: E402
 
 theme.inject_css()
 
@@ -29,6 +30,7 @@ PAGES = [
     st.Page(v2.customers, title="Customers", url_path="customers"),
     st.Page(v2.experiment, title="Free delivery test", url_path="experiment"),
     st.Page(v3.simulator, title="Decision simulator", url_path="simulator"),
+    st.Page(v4.ask, title="Ask the data", url_path="ask"),
     st.Page(v2.methods, title="Methods & data", url_path="methods"),
 ]
 page = st.navigation(PAGES, position="top")

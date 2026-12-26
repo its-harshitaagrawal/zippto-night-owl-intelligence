@@ -141,7 +141,8 @@ def test_number_formats():
 
 # ------------------------------------------------------------------ 3. every section renders
 SECTIONS = {"overview": "views_a_d", "night_vs_day": "views_a_d", "cities": "views_a_d", "store_nights": "views_a_d",
-            "customers": "views_e_h", "experiment": "views_e_h", "methods": "views_e_h", "simulator": "views_sim"}
+            "customers": "views_e_h", "experiment": "views_e_h", "methods": "views_e_h", "simulator": "views_sim",
+            "ask": "views_ask"}
 
 
 def section(fn, state=None):
@@ -206,7 +207,9 @@ def test_simulator_page_runs_a_preset():
 # ------------------------------------------------------------------ 4. public data only
 def test_dashboard_reads_only_public_files():
     code = "\n".join(p.read_text(encoding="utf-8") for p in DASH.glob("*.py") if not p.stem.endswith("_old"))
+    # Ask the Data's query planner opens ONE in-memory DuckDB holding only the published aggregates; no file database
+    assert code.count("duckdb.connect(") == code.count('duckdb.connect(":memory:")') <= 1
     for private in ("night_owl.duckdb", "data/model", "data/processed", "data/raw", "customer_table",
-                    "experiment_users", "duckdb.connect"):
+                    "experiment_users", ".duckdb"):
         assert private not in code, private
     assert not re.search(r"\b[OT]\d{7}\b|\bC\d{6}\b", code)

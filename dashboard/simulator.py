@@ -1,4 +1,4 @@
-"""Decision simulator for the next 4 weeks of night delivery (weeks 17-20).
+"""Decision simulator for weeks 17-20 of night delivery (23 Nov - 20 Dec 2026, forecast from data up to 22 Nov 2026).
 
 It extends the verified Stage 10 engine (src/decision_engine.py) with more levers and a
 cost breakdown, WITHOUT changing its logic: with the engine's own settings it returns the
@@ -32,7 +32,8 @@ WEEKS = 4
 @dataclass
 class Scenario:
     stores: dict = field(default_factory=lambda: {c: 4 for c in CITIES})
-    offer: str = "current"            # "current" (half free, half ₹25) or "uniform" (everyone pays `fee`)
+    offer: str = "current"            # "current" (half free, half ₹25), "uniform" (everyone pays `fee`) or
+                                      # "free_group" (only the previously free group pays `fee`; control keeps ₹25)
     fee: float = 25.0                 # used when offer == "uniform"; ₹0-₹25 only
     lift: str = "late"                # free-delivery lift: "late" (weeks 13-16) or "whole" (weeks 9-16)
     store_retention: float = 1.0      # ASSUMPTION: share of a closed store's orders kept by the others
@@ -73,6 +74,12 @@ def simulate(inputs, comps, sc: Scenario):
             elif sc.offer == "uniform":
                 t = sc.fee / MEASURED_FEE                         # ASSUMPTION: straight line between ₹0 and ₹25
                 orders, fee = at0 + (at25 - at0) * t, sc.fee
+            elif sc.offer == "free_group":                        # only the previously free group pays `fee`; control keeps ₹25
+                if g == "control":
+                    orders, fee = now, fee_now
+                else:
+                    t = sc.fee / MEASURED_FEE                     # ASSUMPTION: straight line between ₹0 and ₹25
+                    orders, fee = at0 + (at25 - at0) * t, sc.fee
             else:
                 raise ValueError(sc.offer)
             groups.append(dict(orders=orders, nr=goods + fee,
@@ -126,3 +133,93 @@ PRESETS = {
 
 def preset(name):
     return Scenario(**PRESETS[name])
+
+
+CUSTOM = "Custom (your own settings)"          # the Decision simulator's label for settings that match no preset
+
+
+def scenario_from_widgets(s):
+    """The Decision simulator's widget values (keys sim_*) -> Scenario. Used by the simulator page itself and by Ask the
+    Data, so both read one selection the same way."""
+    return Scenario(
+        stores={c: int(s[f"sim_stores_{c}"]) for c in CITIES}, offer=s["sim_offer"], fee=float(s["sim_fee"]),
+        lift=s["sim_lift"], store_retention=s["sim_ret"] / 100, close_hour=int(s["sim_close"]), hour_shift=s["sim_hshift"] / 100,
+        cost_by_hours=bool(s["sim_cbh"]), nights_per_week=int(s["sim_nights"]), night_shift=s["sim_nshift"] / 100,
+        demand_change=s["sim_demand"] / 100, rider_per_order=float(s["sim_rider"]) if s["sim_rider_on"] else None,
+        packaging_per_order=float(s["sim_pack"]) if s["sim_pack_on"] else None, store_cost_per_night=float(s["sim_store_cost"]))
+
+
+# ============================================================================ the Flip Point
+FLIP_PERIODS = {"recent": (13, 16), "since_launch": (9, 16)}
+
+
+def flip_point(store_nights, daily, weeks=(13, 16), fee="observed", lift=0.0, store_cost=2300.0,
+               rider_per_order=None, packaging_per_order=None):
+    """Break-even demand transfer when night stores close.
+
+    For each city and each number of stores kept (busiest stores kept first, by orders in the
+    period), solve for r*, the share of the closed stores' orders that must move to the kept
+    stores for the city's night contribution margin to reach zero:
+
+        m * (O_k + r* * O_c) = store_cost * S * N    ->    r* = (store_cost * S * N / m - O_k) / O_c
+
+    m  = contribution margin per order before the store-night cost, over the period
+         (net revenue - rider - packaging - 22% refund loss: the approved definition, unchanged)
+    S  = stores kept, N = nights in the period, O_k / O_c = orders at kept / closed stores.
+    The store-night cost enters only through store_cost * S * N, never through m, so it is
+    not counted twice.
+
+    fee = "observed": the fee mix that actually ran (half the customers had free delivery).
+    fee = "uniform25": everyone pays ₹25. m becomes the control group's margin per order, and
+          the free group's orders lose the measured lift (orders / (1 + lift)), as in simulate().
+    rider/packaging overrides replace the measured per-order costs in m.
+
+    This is a break-even condition, not a forecast of how many customers would move.
+    """
+    w0, w1 = weeks
+    sn = store_nights[store_nights["week"].between(w0, w1)]
+    d = daily[daily["week"].between(w0, w1) & (daily["slot"] == "night")]
+    rows = []
+    for city, g in sn.groupby("city"):
+        dc = d[d["city"] == city]
+        orders = dc["orders"].sum()
+        margin = (dc["contribution_margin"] + dc["store_night_cost"]).sum()
+        rider = dc["rider_cost"].sum() / orders
+        pack = dc["packaging_cost"].sum() / orders
+        if fee == "uniform25":
+            ctl, free = dc[dc.experiment_group == "control"], dc[dc.experiment_group == "free_delivery"]
+            m = (ctl["contribution_margin"] + ctl["store_night_cost"]).sum() / ctl["orders"].sum()
+            volume = (ctl["orders"].sum() + free["orders"].sum() / (1 + lift)) / orders
+        else:
+            m = margin / orders
+            volume = 1.0
+        if rider_per_order is not None:
+            m += rider - rider_per_order
+        if packaging_per_order is not None:
+            m += pack - packaging_per_order
+        per_store = g.groupby("store_id")["orders"].sum().sort_values(ascending=False) * volume
+        nights = g["date"].nunique()
+        n_stores = len(per_store)
+        avg_sn = g["orders"].mean()                                            # in the period
+        max_sn = store_nights.loc[store_nights["city"] == city, "orders"].max()  # busiest since launch
+        for s in range(n_stores, 0, -1):
+            o_k, o_c = per_store.iloc[:s].sum(), per_store.iloc[s:].sum()
+            need = store_cost * s * nights / m if m > 0 else float("inf")     # orders needed at kept stores
+            if o_c == 0:
+                r, status = float("nan"), ("No closure" if o_k < need else "No closure, profitable")
+            else:
+                r = (need - o_k) / o_c
+                status = ("Already profitable" if r <= 0 else "Possible" if r <= 1 else "Not possible")
+            rows.append({"city": city, "stores_kept": s, "stores_closed": n_stores - s, "nights": nights,
+                         "orders_kept": o_k, "orders_closed": o_c, "margin_per_order": m,
+                         "orders_needed": need, "break_even_per_store_night": store_cost / m if m > 0 else float("inf"),
+                         "required_transfer": r, "status": status,
+                         "kept_store_ids": ", ".join(per_store.index[:s]),
+                         "avg_orders_per_store_night": avg_sn, "max_orders_per_store_night": max_sn})
+    return pd.DataFrame(rows)
+
+
+def flip_cm(row, retention, store_cost=2300.0):
+    """Night CM over the period if the kept stores keep `retention` of the closed stores' orders."""
+    orders = row["orders_kept"] + retention * row["orders_closed"]
+    return row["margin_per_order"] * orders - store_cost * row["stores_kept"] * row["nights"]

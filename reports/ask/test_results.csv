@@ -1,0 +1,356 @@
+category,question,status,route,kind,detail
+overview,How many orders were delivered since launch?,correct,orders,observed,orders
+overview,What is total GMV?,correct,generic_query,observed,97003805.4400
+overview,What is the total net revenue?,correct,generic_query,observed,23403846.3296
+overview,What is the average order value?,correct,aov,observed,aov
+overview,What is the overall contribution margin per order?,correct,cm,observed,cm
+overview,What was the total contribution margin since launch?,correct,generic_query,observed,12984588.5030
+overview,How much was refunded in total?,correct,generic_query,observed,1882781.0300
+overview,How much did we spend on riders?,correct,generic_query,observed,6728164.0000
+overview,What is the total discount given?,correct,discount_fee,observed,discount_fee
+overview,How much delivery fee did we collect?,correct,discount_fee,observed,discount_fee
+overview,What share of orders are night orders?,correct,night_share,observed,night_share
+overview,How has order volume changed week by week?,correct,trend,observed,trend
+night_vs_day,Compare night vs day contribution margin,correct,night_vs_day,observed,night_vs_day
+night_vs_day,Is night delivery more expensive than day?,correct,night_vs_day,observed,night_vs_day
+night_vs_day,What is the AOV at night vs day?,correct,generic_query,observed,2 rows
+night_vs_day,Compare refund rate night vs day,correct,generic_query,observed,2 rows
+night_vs_day,Rider cost per order night vs day,correct,night_vs_day,observed,night_vs_day
+night_vs_day,What is the night contribution margin per order?,correct,cm,observed,cm
+night_vs_day,What is the day CM per order?,correct,generic_query,observed,94.8829
+night_vs_day,What is the official CM per order at night?,correct,cm,observed,cm
+night_vs_day,What is GMV at night?,correct,generic_query,observed,13940154.2600
+night_vs_day,How many night orders were there?,correct,orders,observed,orders
+night_vs_day,Compare average delivery time night vs day,correct,generic_query,observed,2 rows
+night_vs_day,What is the night margin before store cost?,correct,generic_query,observed,45.8681
+store,Which stores lose the most money?,correct,store_ranking,observed,store_ranking
+store,Top 5 stores by orders per store-night,correct,generic_query,observed,5 rows
+store,Which stores are profitable?,correct,generic_query,observed,16 rows
+store,Which store has the highest break-even?,correct,generic_query,observed,16 rows
+store,Show orders per store-night by store,correct,generic_query,observed,16 rows
+store,Which store has the lowest CM per order?,correct,generic_query,observed,16 rows
+store,What is the busiest store?,correct,generic_query,observed,16 rows
+store,How many store-nights lost money?,correct,losing_store_nights,observed,losing_store_nights
+store,What is the average number of orders per store-night?,correct,generic_query,observed,32.7489
+store,How many orders are needed to break even?,correct,break_even,observed,break_even
+store,Orders per store-night in Mumbai by store,correct,generic_query,observed,4 rows
+store,Tell me about SMUM01,correct,store_detail,observed,store_detail
+store,What was the best store-night?,correct,extreme_nights,observed,extreme_nights
+store,Share of losing store-nights by city,correct,generic_query,observed,4 rows
+store,Which stores are below break-even in Hyderabad?,correct,store_break_even,observed,store_break_even
+city,Which city loses the most at night?,correct,worst_city,observed,worst_city
+city,Which city is worst?,correct,worst_city,observed,worst_city
+city,Which city is the best?,correct,best_city,observed,best_city
+city,Rank cities by night contribution margin,correct,city_ranking,observed,city_ranking
+city,What is net revenue by city?,correct,generic_query,observed,4 rows
+city,Show refund rate by city,correct,generic_query,observed,4 rows
+city,Which city has the slowest night deliveries?,correct,generic_query,observed,4 rows
+city,Which city has the worst on-time rate at night?,correct,generic_query,observed,4 rows
+city,What is the night share of orders by city?,correct,generic_query,observed,4 rows
+city,What is the store cost per order by city?,correct,generic_query,observed,4 rows
+city,Which city has the highest AOV at night?,correct,generic_query,observed,4 rows
+city,Discounts by city at night,correct,generic_query,observed,4 rows
+city,Break-even orders per store-night by city,correct,generic_query,observed,4 rows
+city,Which city has the most delivered orders?,correct,generic_query,observed,4 rows
+city,What is GMV in Mumbai at night?,correct,generic_query,observed,4243680.6500
+city,Why is Mumbai's night margin negative?,correct,why_night_loses,observed,why_night_loses
+customer,Do night users also order more during the day?,correct,spillover,association,spillover
+customer,Which customers repeat at night?,correct,segments,observed,segments
+customer,What is the night repeat rate?,correct,repeat_rate,observed,repeat_rate
+customer,How many customers were assigned to each group?,correct,customers_count,observed,customers_count
+customer,What are the customer segments?,correct,segments,observed,segments
+customer,Do customers come back after their first night order?,correct,repeat_rate,observed,repeat_rate
+operations,What is the on-time rate?,correct,on_time,observed,on_time
+operations,What is the average delivery time at night?,correct,generic_query,observed,12.5144
+operations,Which hours have the highest rider costs?,correct,generic_query,observed,22 rows
+operations,What is the busiest hour?,correct,generic_query,observed,22 rows
+operations,Orders by hour band,correct,generic_query,observed,5 rows
+operations,Which hour band is least profitable?,correct,band_ranking,observed,band_ranking
+operations,What share of night orders are delivered within 10 minutes?,correct,generic_query,observed,0.2835
+operations,Delivery time by experiment group at night,correct,generic_query,observed,2 rows
+operations,On-time rate by city at night,correct,generic_query,observed,4 rows
+operations,Which weekday has the most night orders?,correct,generic_query,observed,7 rows
+operations,Rider cost per order by hour band,correct,generic_query,observed,5 rows
+operations,Night orders by hour,correct,generic_query,observed,4 rows
+refunds,What is the refund rate?,correct,refund_rate,observed,refund_rate
+refunds,What share of orders are refunded in Hyderabad?,correct,generic_query,observed,0.0319
+refunds,How much money was lost to refunds at night?,correct,generic_query,observed,378998.2800
+refunds,Refund rate by week at night,correct,generic_query,observed,8 rows
+refunds,What is the refund margin loss by city?,correct,generic_query,observed,4 rows
+refunds,How many orders were cancelled?,correct,data_quality,observed,data_quality
+refunds,How many duplicate rows were removed?,correct,data_quality,observed,data_quality
+refunds,How were UTC timestamps handled?,correct,data_quality,observed,data_quality
+experiment,Did free delivery increase night orders?,correct,experiment_lift,observed,experiment_lift
+experiment,Was the treatment effect statistically significant?,correct,experiment_significance,observed,experiment_significance
+experiment,Did free delivery pay for itself?,correct,experiment_breakeven,observed,experiment_breakeven
+experiment,How did the lift change week by week?,correct,experiment_weekly,observed,experiment_weekly
+experiment,Average order value by experiment group,correct,generic_query,observed,2 rows
+experiment,Did free night delivery actually create long-term customer habits?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Did customers continue ordering at night after receiving free delivery?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Was the increase in night orders sustainable?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Did free delivery improve customer retention?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Did customers become regular night shoppers?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Did the experiment create lasting behavioural change?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Did the treatment effect disappear over time?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Was free delivery only a temporary incentive?,correct,experiment_persistence,observed,experiment_persistence
+experiment,Night orders in the control group,correct,orders,observed,orders
+experiment,CM per order by experiment group at night,correct,generic_query,observed,2 rows
+experiment,On-time rate free delivery vs control at night,correct,generic_query,observed,2 rows
+whatif,What if rider costs go up 10%?,correct,whatif,simulation,whatif
+whatif,What if demand increases by 20%?,correct,whatif,simulation,whatif
+whatif,What if we run night delivery only in Bengaluru?,correct,whatif,simulation,whatif
+whatif,What if we keep two stores per city?,correct,scenario,simulation,scenario
+whatif,What if we stop free delivery?,correct,fee_impact,simulation,fee_impact
+whatif,What happens if we close at 3am?,correct,scenario,simulation,scenario
+whatif,What happens with the combined plan?,correct,scenario,simulation,scenario
+whatif,What if orders fall 15%?,correct,whatif,simulation,whatif
+whatif,What if the store cost increases by 10%?,correct,whatif,simulation,whatif
+whatif,What is the Flip Point for Mumbai?,correct,flip_point,simulation,flip_point
+whatif,What happens if we close one store in Bengaluru?,correct,flip_point,simulation,flip_point
+whatif,Would weekend-only night delivery work?,correct,weekend,observed,weekend
+whatif,What is the night forecast for the next 4 weeks?,correct,forecast,forecast,forecast
+whatif,Where should a new store be opened?,correct,new_store,observed,new_store
+advanced,Why is night delivery losing money even though individual orders make money?,correct,why_night_loses,observed,why_night_loses
+advanced,Is the fixed store cost responsible for the loss?,correct,why_night_loses,observed,why_night_loses
+advanced,What should we do in each city?,correct,recommendation,recommendation,recommendation
+advanced,Which week had the lowest night CM per order?,correct,generic_query,observed,8 rows
+advanced,How has AOV changed week by week?,correct,generic_query,observed,8 rows
+advanced,Night contribution margin by weekday,correct,weekend,observed,weekend
+advanced,Net revenue per day at night,correct,generic_query,observed,56 rows
+synonyms,What's the basket size by city?,correct,generic_query,observed,4 rows
+synonyms,Show me sales by city,correct,generic_query,observed,4 rows
+synonyms,Which city has the highest profit per order at night?,correct,best_city,observed,best_city
+synonyms,What's the punctuality by city at night?,correct,generic_query,observed,4 rows
+synonyms,How fast are deliveries in Gurugram at night?,correct,generic_query,observed,12.5551
+synonyms,What is the delivery speed by hour band?,correct,generic_query,observed,partial
+synonyms,order density by city,correct,generic_query,observed,4 rows
+synonyms,what's the ticket size at night,correct,generic_query,observed,475.0760
+synonyms,income by city,correct,generic_query,observed,4 rows
+synonyms,how many deliveries by week at night,correct,generic_query,observed,8 rows
+multi_filter,Night CM per order in Mumbai in weeks 13 to 16,correct,cm,observed,cm
+multi_filter,Refund rate at night in Bengaluru by week,correct,generic_query,observed,8 rows
+multi_filter,AOV in the free delivery group at night in Hyderabad,correct,aov,observed,aov
+multi_filter,Rider cost per order by hour in Gurugram,correct,generic_query,observed,22 rows
+multi_filter,Orders per store-night by store in weeks 13-16,correct,generic_query,observed,16 rows
+multi_filter,GMV by city at night in weeks 9 to 12,correct,generic_query,observed,4 rows
+multi_filter,Discounts in Mumbai and Bengaluru by week at night,correct,generic_query,observed,8 rows
+multi_filter,On-time rate in the control group by city at night,correct,generic_query,observed,4 rows
+multi_filter,Net revenue between 02:00 and 04:00 by city,correct,generic_query,observed,4 rows
+multi_filter,Refund rate by hour in the free delivery group,correct,generic_query,observed,partial
+empty,Night orders in week 3,correct,orders,observed,empty
+empty,Night GMV by city in weeks 1 to 8,correct,generic_query,observed,empty
+ambiguous,Mumbai,clarification,,clarify,asked
+ambiguous,Why?,clarification,explain_cm,clarify,asked
+ambiguous,Bengaluru?,clarification,,clarify,asked
+invalid,asdfgh qwerty,unsupported,,unsupported,The question does not match any approved calculation.
+invalid,'; DROP TABLE orders_daily; --,unsupported,,unsupported,The question does not match any approved calculation.
+invalid,What is the weather tomorrow?,unsupported,,unsupported,The question does not match any approved calculation.
+unsupported,Which rider delivered the most orders?,unsupported,unsupported_rider,unsupported,Rider-level data is private and not part of the approved aggregates. Rider cost per order 
+unsupported,Show me all order IDs,unsupported,unsupported_rows,unsupported,"Individual orders, customers and riders are never shown: only privacy-checked aggregates a"
+unsupported,List the customers who ordered at night,unsupported,unsupported_rows,unsupported,"Individual orders, customers and riders are never shown: only privacy-checked aggregates a"
+unsupported,Forecast night orders for the next 6 months,unsupported,unsupported_long_forecast,unsupported,The approved forecast covers only the 4 weeks after the data ends (23 Nov – 20 Dec 2026).
+unsupported,If we close stores how will delivery times change?,unsupported,unsupported_closure_effects,unsupported,"The historical data does not show what happens to delivery times, coverage or rider capaci"
+unsupported,Should we expand to Pune?,unsupported,unsupported_expansion,unsupported,The data covers only four cities and their 16 existing night stores. It has no data on oth
+unsupported,What is the customer phone number for the biggest order?,unsupported,unsupported_rows,unsupported,"Individual orders, customers and riders are never shown: only privacy-checked aggregates a"
+holdout,What was the total GMV in Bengaluru?,correct,generic_query,observed,32768928.7000
+holdout,How many night orders did Gurugram get in week 12?,correct,orders,observed,orders
+holdout,Which hour has the lowest contribution margin per order?,correct,generic_query,observed,22 rows
+holdout,What is the refund rate in the 02:00-04:00 band?,correct,generic_query,observed,0.0287
+holdout,Average delivery time by city,correct,generic_query,observed,4 rows
+holdout,Which city collects the most delivery fees at night?,correct,generic_query,observed,4 rows
+holdout,What percentage of night orders were on time in Mumbai?,correct,on_time,observed,on_time
+holdout,Show packaging cost per order by city,correct,generic_query,observed,4 rows
+holdout,How many store-nights did Hyderabad have?,correct,losing_store_nights,observed,losing_store_nights
+holdout,Which store had the most orders per night in weeks 13 to 16?,correct,generic_query,observed,16 rows
+holdout,What is net GMV by week at night?,correct,generic_query,observed,8 rows
+holdout,Compare GMV between free delivery and control at night,correct,generic_query,observed,2 rows
+holdout,What's the margin before store cost by city at night?,correct,generic_query,observed,4 rows
+holdout,Which day of the week has the highest refund rate?,correct,generic_query,observed,7 rows
+holdout,Total rider cost at night by city,correct,generic_query,observed,4 rows
+holdout,How did the night contribution margin trend over the weeks?,correct,generic_query,observed,8 rows
+holdout,Which hour has the highest AOV?,correct,generic_query,observed,22 rows
+holdout,How many orders were refunded at night?,correct,generic_query,observed,1357.0000
+holdout,What is the lowest CM store in Bengaluru?,correct,generic_query,observed,4 rows
+holdout,Night orders per store-night by weekday,correct,weekend,observed,weekend
+holdout,What is the average discount per order?,correct,generic_query,observed,11.5768
+holdout,Which city has the best on-time rate by day?,correct,generic_query,observed,4 rows
+holdout,Revenue in weeks 1 to 8,correct,generic_query,observed,19953694.6562
+holdout,What would happen if rider pay increased by 5%?,correct,whatif,simulation,whatif
+holdout,What if night orders grew 30%?,correct,whatif,simulation,whatif
+holdout,Which band has the highest refund rate?,correct,generic_query,observed,5 rows
+holdout,Which week had the most night orders?,correct,generic_query,observed,8 rows
+holdout,What is the official contribution margin by city at night?,correct,generic_query,observed,4 rows
+holdout,Is Mumbai faster than Hyderabad at night?,correct,generic_query,observed,2 rows
+holdout,Show me the worst 3 stores by CM per order,correct,store_ranking,observed,store_ranking
+holdout,How much GMV came from the free delivery group?,correct,generic_query,observed,49504878.1700
+holdout,Which city has the highest share of night orders?,correct,generic_query,observed,4 rows
+holdout,What's the delivery time in weeks 13-16?,correct,generic_query,observed,partial
+holdout,Store cost per order at night in Gurugram,correct,generic_query,observed,98.3394
+holdout,What is the CM per order between 00:00 and 02:00 in Mumbai?,correct,hour_band,observed,hour_band
+holdout,How much money do we lose per store-night?,correct,generic_query,observed,-797.8717
+holdout,Which customers are most valuable?,correct,segments,observed,segments
+holdout,What is the average rider cost per order on weekends?,correct,generic_query,observed,7 rows
+holdout,Which city has the fewest night orders?,correct,generic_query,observed,4 rows
+holdout,Show net revenue by hour band at night,correct,generic_query,observed,2 rows
+everyday,How is the business doing overall?,correct,overview,observed,overview
+everyday,What is the total revenue?,correct,generic_query,observed,generic_query
+everyday,How much did night delivery lose in total?,correct,generic_query,observed,generic_query
+everyday,Is night delivery profitable?,correct,cm,observed,cm
+everyday,Which city should we close?,correct,recommendation,recommendation,recommendation
+everyday,Which city is most profitable at night?,correct,best_city,observed,best_city
+everyday,What is the average number of orders per night?,correct,generic_query,observed,generic_query
+everyday,How many customers ordered at night?,correct,customers_count,observed,customers_count
+everyday,What is the conversion rate?,correct,conversion,observed,conversion
+everyday,How many stores do we have?,correct,store_count,observed,store_count
+everyday,Which store is the worst?,correct,store_ranking,observed,store_ranking
+everyday,What is the profit at night in Bengaluru?,correct,cm,observed,cm
+everyday,What time do most night orders come in?,correct,generic_query,observed,generic_query
+everyday,Do refunds hurt the margin a lot?,correct,generic_query,observed,generic_query
+everyday,What is the impact of free delivery on profit?,correct,experiment_breakeven,observed,experiment_breakeven
+everyday,Why is Hyderabad losing money?,correct,why_night_loses,observed,why_night_loses
+everyday,How much does each night order cost us?,correct,night_vs_day,observed,night_vs_day
+everyday,What is the delivery fee at night?,correct,discount_fee,observed,discount_fee
+everyday,How many orders were delivered late at night?,correct,generic_query,observed,generic_query
+everyday,What percentage of revenue comes from night?,correct,generic_query,observed,generic_query
+everyday,Is the 3am to 4am hour worth keeping?,correct,recommendation,recommendation,recommendation
+everyday,Which week was the best for night delivery?,correct,generic_query,observed,generic_query
+everyday,How much money would we save by stopping night delivery?,correct,scenario,simulation,scenario
+everyday,What is the loss per order in Gurugram?,correct,cm,observed,cm
+everyday,Compare Bengaluru and Mumbai,correct,generic_query,observed,generic_query
+everyday,What is our cost per order?,correct,night_vs_day,observed,night_vs_day
+everyday,Total store cost since launch,correct,store_cost,observed,store_cost
+everyday,What is the gross margin?,correct,generic_query,observed,generic_query
+everyday,How many refunds were there?,correct,generic_query,observed,generic_query
+everyday,Which city has the most customers?,correct,customers_by_city,observed,customers_by_city
+everyday,What were total sales last month?,correct,generic_query,observed,generic_query
+everyday,Are night customers different from day customers?,correct,spillover,association,spillover
+everyday,How much do we pay riders per night order?,correct,generic_query,observed,generic_query
+everyday,Which city grew fastest?,correct,generic_query,observed,generic_query
+everyday,How many night orders does Mumbai get per day?,correct,generic_query,observed,generic_query
+everyday,What is the average delivery time?,correct,generic_query,observed,generic_query
+everyday,Is it worth running night delivery in Gurugram?,correct,recommendation,recommendation,recommendation
+everyday,What would make night delivery profitable?,correct,why_night_loses,observed,why_night_loses
+everyday,How many orders do we need per store to break even in Mumbai?,correct,generic_query,observed,generic_query
+everyday,Did discounts increase at night?,correct,discount_fee,observed,discount_fee
+everyday,Which hour loses the most money?,correct,generic_query,observed,generic_query
+everyday,How did Bengaluru do in the last 4 weeks?,correct,overview,observed,overview
+everyday,What happens if we raise the delivery fee?,correct,fee_impact,simulation,fee_impact
+everyday,What is the refund rate in Gurugram at night?,correct,refund_rate,observed,refund_rate
+everyday,Which stores should we close?,correct,store_ranking,simulation,store_ranking
+everyday,What was the busiest night?,correct,extreme_nights,observed,extreme_nights
+everyday,How many customers are regulars?,correct,segments,observed,segments
+everyday,Show weekly night orders for Hyderabad,correct,trend,observed,trend
+everyday,Is the free delivery group more profitable?,correct,cm,observed,cm
+everyday,How much revenue does a night order bring?,correct,generic_query,observed,generic_query
+everyday,What is the cancellation rate?,correct,data_quality,observed,data_quality
+everyday,Compare night and day AOV in Mumbai,correct,generic_query,observed,generic_query
+everyday,Who are our best customers?,correct,segments,observed,segments
+everyday,What share of night orders come from Bengaluru?,correct,generic_query,observed,generic_query
+everyday,Is Hyderabad improving?,correct,generic_query,observed,generic_query
+everyday,What is the CM for weeks 13-16?,correct,cm,observed,cm
+everyday,How much did free delivery cost us?,correct,experiment_breakeven,observed,experiment_breakeven
+everyday,Where are we losing the most money?,correct,worst_city,observed,worst_city
+everyday,What would happen if we closed Hyderabad?,correct,whatif,simulation,whatif
+everyday,How accurate is the forecast?,correct,forecast,forecast,forecast
+everyday,What is the total number of night orders in Bengaluru?,correct,orders,observed,orders
+everyday,Which city has the highest refund rate at night?,correct,generic_query,observed,generic_query
+everyday,How much did we lose at night in Mumbai?,correct,generic_query,observed,generic_query
+everyday,How does the night margin compare across cities?,correct,city_ranking,observed,city_ranking
+everyday,What is the AOV for night orders?,correct,aov,observed,aov
+everyday,How many orders per store-night does Gurugram get?,correct,generic_query,observed,generic_query
+everyday,Is the loss getting bigger over time?,correct,generic_query,observed,generic_query
+everyday,What happens if demand drops 10%?,correct,whatif,simulation,whatif
+everyday,What is the most profitable hour?,correct,generic_query,observed,generic_query
+everyday,How much of the loss comes from Gurugram?,correct,generic_query,observed,generic_query
+everyday,What is the net revenue at night by week?,correct,generic_query,observed,generic_query
+everyday,Do free delivery customers order more?,correct,experiment_lift,observed,experiment_lift
+everyday,How long does a night delivery take?,correct,generic_query,observed,generic_query
+everyday,Which store-night was the worst?,correct,extreme_nights,observed,extreme_nights
+everyday,What does store-night cost mean?,correct,definition,observed,definition
+everyday,What are the delivery fees by city?,correct,generic_query,observed,generic_query
+everyday,How much GMV comes from night orders?,correct,generic_query,observed,generic_query
+everyday,What happens if we close night delivery in Gurugram and Hyderabad?,correct,whatif,simulation,whatif
+everyday,How many night customers are there in Mumbai?,correct,customers_by_city,observed,customers_by_city
+everyday,How is the experiment group split?,correct,customers_count,observed,customers_count
+everyday,What is the additional refund adjustment?,correct,refund_adjustment,observed,refund_adjustment
+everyday,Why are there two CM numbers?,correct,refund_adjustment,observed,refund_adjustment
+everyday,What is the difference between official and adjusted CM?,correct,refund_adjustment,observed,refund_adjustment
+everyday,How is contribution margin calculated?,correct,definition,observed,definition
+everyday,What does on-time mean?,correct,definition,observed,definition
+everyday,How is the break-even calculated?,correct,definition,observed,definition
+everyday,What is the refund rate?,correct,refund_rate,observed,refund_rate
+store_cost,What is the fixed store cost?,correct,store_cost,observed,store_cost
+store_cost,How much does one night-enabled store cost per night?,correct,store_cost,observed,store_cost
+store_cost,How much fixed cost does Zippto incur across all night stores?,correct,store_cost,observed,store_cost
+store_cost,How much store cost is allocated to each night order?,correct,store_cost,observed,store_cost
+store_cost,What is the average store cost per order?,correct,store_cost,observed,store_cost
+store_cost,Does store cost change with order volume?,correct,store_cost,observed,store_cost
+store_cost,What happens to fixed cost per order when order volume increases?,correct,store_cost,observed,store_cost
+store_cost,Store cost per order by city,correct,generic_query,observed,4 rows
+city,"Which city has the worst night-time contribution margin, and what is causing it?",correct,city_diagnosis,observed,city_diagnosis
+city,Which city has the largest total night loss?,correct,worst_city,observed,worst_city
+store,Which individual store-night lost the most money?,correct,extreme_nights,observed,extreme_nights
+store,Which store has the worst average night contribution margin?,correct,store_ranking,observed,store_ranking
+city,Which city has the lowest night order density?,correct,generic_query,observed,4 rows
+city,Which city has the highest allocated store cost per order?,correct,generic_query,observed,4 rows
+store,"Which three stores are losing the most money at night, and should we close them?",correct,store_ranking,simulation,store_ranking
+store,Which three stores lose the most money at night?,correct,store_ranking,observed,store_ranking
+store,Which three stores have the worst night CM per order?,correct,store_ranking,observed,store_ranking
+store,Which store has the largest cumulative night loss?,correct,store_ranking,observed,store_ranking
+store,Should we close the three worst-performing stores?,correct,store_ranking,simulation,store_ranking
+store,Which three stores lose the most money across all cities?,correct,store_ranking,observed,store_ranking
+store,Which three stores lose the most money in Hyderabad?,correct,store_ranking,observed,store_ranking
+store,What happens if we close SGUR01?,correct,store_closure,simulation,store_closure
+store,Which store should we consider closing first?,correct,store_ranking,simulation,store_ranking
+fee,"If we increase the night delivery fee to ₹25, how much would profitability improve in each city?",correct,fee_impact,simulation,fee_impact
+fee,What if we stop free night delivery?,correct,fee_impact,simulation,fee_impact
+fee,How much additional revenue would a ₹25 night fee generate?,correct,fee_impact,simulation,fee_impact
+fee,Which city benefits most from charging ₹25?,correct,fee_impact,simulation,fee_impact
+fee,Would charging ₹25 make night delivery profitable?,correct,fee_impact,simulation,fee_impact
+fee,What if the higher fee reduces night orders by 5%?,correct,fee_impact,simulation,fee_impact
+fee,What if night orders decline by 10% after the fee increase?,correct,fee_impact,simulation,fee_impact
+fee,Compare current pricing with ₹25 pricing by city.,correct,fee_impact,simulation,fee_impact
+fee,Introduce a ₹25 night fee: how much extra contribution?,correct,fee_impact,simulation,fee_impact
+band,"Which operating hour band generates the highest total contribution, and which generates the highest contribution per order?",correct,band_ranking,observed,band_ranking
+band,Which hour band has the most orders?,correct,band_ranking,observed,band_ranking
+band,Which hour band has the highest total contribution?,correct,band_ranking,observed,band_ranking
+band,Which hour band has the highest contribution per order?,correct,band_ranking,observed,band_ranking
+band,Which hour band has the worst contribution per order?,correct,band_ranking,observed,band_ranking
+band,Which hour band generates the largest total loss?,correct,band_ranking,observed,band_ranking
+band,Which hour band is best for profitability?,correct,band_ranking,observed,band_ranking
+band,Which hour band has the highest revenue?,correct,band_ranking,observed,band_ranking
+band,Which hour band has the highest average order value?,correct,band_ranking,observed,band_ranking
+store,"How many night orders would each store need to break even, and which stores are closest to reaching that target?",correct,store_break_even,observed,store_break_even
+store,How many orders does each store need to break even?,correct,store_break_even,observed,store_break_even
+store,Which stores are closest to break-even?,correct,store_break_even,observed,store_break_even
+store,Which stores are furthest from break-even?,correct,store_break_even,observed,store_break_even
+store,How many additional orders does SGUR00 need?,correct,store_break_even,observed,store_break_even
+store,What percentage of break-even is each store achieving?,correct,store_break_even,observed,store_break_even
+store,Which stores can become profitable with a 10% increase in orders?,correct,store_growth_sim,simulation,store_growth_sim
+store,"If every store increases its night orders by 10%, which stores would become profitable, and what would the total improvement in night contribution margin be?",correct,store_growth_sim,simulation,store_growth_sim
+store,Can any store break even at its current order volume?,correct,store_break_even,observed,store_break_even
+refund,"Are night-time refunds higher than daytime refunds, and how much do they actually reduce contribution margin?",correct,refund_impact,observed,refund_impact
+refund,How much do refunds cost us at night?,correct,refund_impact,observed,refund_impact
+scenario,What happens if we combine the ₹25 night delivery fee with closing the least viable stores and transferring their orders to nearby stores?,correct,combined_scenario,simulation,combined_scenario
+scenario,What happens if we combine the ₹25 fee with closing the least viable stores?,correct,combined_scenario,simulation,combined_scenario
+scenario,What happens if we transfer orders from closed stores to nearby stores?,correct,combined_scenario,simulation,combined_scenario
+scenario,"If we introduce a ₹25 fee and shut the weakest stores, what is the network contribution margin?",correct,combined_scenario,simulation,combined_scenario
+scenario,What is the impact of consolidating Gurugram stores?,correct,combined_scenario,simulation,combined_scenario
+scenario,What if we charge ₹25 and rider costs fall 10%?,correct,whatif,simulation,whatif
+scenario,What if we charge ₹25 and rider costs fall?,correct,scenario_clarify,clarify,scenario_clarify
+scenario,What if we charge a ₹15 night delivery fee?,correct,fee_other,simulation,fee_other
+scenario,What if we charge a ₹40 night delivery fee?,correct,fee_other,unsupported,fee_other
+scenario,What is the projected four-week network contribution margin under the selected scenario?,correct,simulator_selection,clarify,simulator_selection
+experiment,Was free night delivery financially worthwhile?,correct,experiment_breakeven,observed,experiment_breakeven
+experiment,Should we keep free night delivery?,correct,experiment_breakeven,observed,experiment_breakeven
+store,What happens if every store increases its night orders by 10%?,correct,store_growth_sim,simulation,store_growth_sim
+scenario,"What is the best-performing scenario financially, and which cities would still be loss-making under it?",correct,best_scenario,simulation,best_scenario
+scenario,"What happens to night contribution margin if rider costs decrease by 10% across all four cities, with no delivery fee change and no demand change?",correct,whatif,simulation,whatif
+scenario,What if rider costs fall 10% with no fee change?,correct,whatif,simulation,whatif
+scenario,"What happens if we charge ₹25 to previously free night-delivery customers and close the six least viable night stores, but transfer zero orders to other stores?",correct,combined_scenario,simulation,combined_scenario
+followup,Which city loses the most at night? → Why?,correct,explain_cm,observed,explain_cm
+followup,Which city loses the most at night? → What if we close two stores there?,correct,flip_point,simulation,flip_point
+followup,Show refund rate by city → What about at night?,correct,generic_query,observed,4 rows
+followup,What is the Flip Point for Mumbai? → And two?,correct,flip_point,simulation,flip_point
+followup,Night CM per order in Mumbai → What about Hyderabad?,correct,cm,observed,cm
+followup,Which city has the slowest night deliveries? → Why?,correct,explain_cm,observed,explain_cm

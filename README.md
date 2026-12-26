@@ -12,7 +12,7 @@ Zippto, a 10-minute grocery app, launched night delivery (00:00–04:00 IST) in 
 
 ## Answer in one paragraph
 
-Night delivery, as run today, **loses money**: −₹24.36 contribution margin per night order against +₹94.88 per day order, −₹7,14,893 in 8 weeks, and 795 of 896 store-nights in the red. Each night order is profitable on its own. The loss comes from the fixed ₹2,300 cost of keeping a store open: a store needs about 49–51 orders a night, and the average store-night got 32.7. Free delivery raised night orders per customer by **14.9%** (95% CI 10.4%–19.7%), but did not bring in new night customers. The lift faded to about zero by week 16, and it would need a 71.75% lift to pay for itself. The recommendation ([CFO memo](docs/cfo_memo.md)): stop blanket free night delivery (a measured saving of ₹1,58,645 over 4 weeks), keep Bengaluru, pilot 3 stores instead of 4 in Mumbai, and pause Gurugram and Hyderabad. That moves the expected next-4-week result from −₹3,81,421 to +₹81,663. Only the free-delivery part is backed by the experiment; the store changes are untested and need a pilot.
+Night delivery, as run today, **loses money**: −₹24.36 contribution margin per night order against +₹94.88 per day order, −₹7,14,893 in 8 weeks, and 795 of 896 store-nights in the red. Each night order is profitable on its own. The loss comes from the fixed ₹2,300 cost of keeping a store open: a store needs about 49–51 orders a night, and the average store-night got 32.7. Free delivery raised night orders per customer by **14.9%** (95% CI 10.4%–19.7%), but did not bring in new night customers. The lift faded to about zero by week 16, and it would need a 71.75% lift to pay for itself. The recommendation ([CFO memo](docs/cfo_memo.md)): stop blanket free night delivery (a measured saving of ₹1,58,645 over 4 weeks), keep Bengaluru, pilot 3 stores instead of 4 in Mumbai, and pause Gurugram and Hyderabad. For 23 Nov – 20 Dec 2026 (the 4 weeks after the data ends, forecast from data up to 22 Nov 2026), that moves the modelled result from −₹3,81,421 to +₹81,663. Only the free-delivery part is backed by the experiment; the store changes are untested and need a pilot.
 
 ## What is in this repository
 
@@ -46,7 +46,8 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | **Store-nights** | All 896 store-nights in a heatmap, actual orders vs break-even per store, and the spread of profit and loss |
 | **Customers** | Segments, weekly return by first-order week, repeat windows, and the day-order spillover check (marked as observational) |
 | **Free delivery test** | Group sizes and balance, lift with 95% confidence intervals, the weekly fade, the break-even lift, and why the extra orders did not pay |
-| **Decision simulator** | What the next 4 weeks would look like under your own choices (below) |
+| **Decision simulator** | What weeks 17–20 (23 Nov – 20 Dec 2026, forecast from data up to 22 Nov 2026) would look like under your own choices (below) |
+| **Ask the data** | Questions typed in plain English, answered only with the approved calculations (below) |
 | **Methods & data** | Definitions, data sources, privacy rules, how the numbers are checked, and what is deliberately not shown |
 
 **Filters** (city, period by weeks or dates, experiment group) sit in the sidebar and keep their values as you move between sections. Each section says which filters it uses.
@@ -55,7 +56,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 
 ### The decision simulator
 
-The simulator starts from the Stage 8 forecast for weeks 17–20 and lets you change the levers: night stores per city, the delivery fee (today's half-free offer, or one fee from ₹0 to ₹25 for everyone), which measured free-delivery lift to use, closing hour, nights per week, demand, and the cost inputs. It returns orders, net revenue, rider and packaging cost, store cost, contribution margin and break-even per city.
+The simulator starts from the Stage 8 forecast for weeks 17–20 (23 Nov – 20 Dec 2026, based on data up to 22 Nov 2026) and lets you change the levers: night stores per city, the delivery fee (today's half-free offer, or one fee from ₹0 to ₹25 for everyone), which measured free-delivery lift to use, closing hour, nights per week, demand, and the cost inputs. It returns orders, net revenue, rider and packaging cost, store cost, contribution margin and break-even per city.
 
 - The page keeps three things apart, each with its own label: **actual** (measured since launch), **your assumptions**, and **simulated** results.
 - Every assumption the result depends on is listed under it in plain words. Two examples: a ₹10 fee was never tested, so demand between ₹0 and ₹25 is a straight line between the two measured points; closing a store assumes some of its customers order from the others.
@@ -64,6 +65,16 @@ The simulator starts from the Stage 8 forecast for weeks 17–20 and lets you ch
 - It models no effects that were never measured, such as changes to delivery times, refunds or day orders.
 
 [![Decision simulator](docs/screenshots/dashboard_simulator.png)](https://night-owl.streamlit.app/simulator)
+
+### Ask the data
+
+Type a question in plain English, for example "Which city loses the most per night order?", "What if we charge ₹25 and close the least viable stores?" or "Close the three worst-performing stores in each city: what happens to night CM?". The page answers it with the same approved calculations as the rest of the dashboard.
+
+- **No AI writes the numbers.** A rule-based parser (`dashboard/ask_engine.py`) maps the question to one approved calculation. That is either a fixed query over the published aggregates (`dashboard/ask_sql.py`, read-only, no free SQL) or the decision simulator. No language model is used, and nothing is looked up row by row.
+- **Every answer says what kind of number it is:** *Observed result*, *Measured experimental result*, *Simulation* (with its assumptions listed) or *Data unavailable*. "How this was calculated" shows the query or function, the filters it read and the inputs.
+- **Filters are never ignored silently.** A city, period, hour band or group in the question is applied, or the answer says why it cannot be. A question that can be read two ways gets a short clarifying question. A question the data cannot answer is declined.
+- **Scenarios are kept apart.** Examples: the ₹25 fee alone, the fee with closures, closing the six Stage 10 exit-candidate stores, and closing the N worst stores in each city. Each answer names the rule it used. Transfers of orders between stores are capped at each receiving store's busiest observed night unless the question gives a share. Shares above that are marked UNVERIFIED, because the data has no store locations or capacity, and a positive simulated result is not an operational feasibility check.
+- **Tested:** a bank of 355 questions (`tests/ask_bank.py`), each checked for its route, filters and numbers against an independent calculation. 129 of them are also reconciled against the private model (report: [reports/ask/test_report.md](reports/ask/test_report.md)). Wording that was never tested can still be misread. The answer always shows which calculation it ran, so that can be checked. Details: [docs/ask_the_data.md](docs/ask_the_data.md).
 
 ## Key definitions
 
@@ -75,7 +86,7 @@ The simulator starts from the Stage 8 forecast for weeks 17–20 and lets you ch
 
 ## How the results were checked
 
-- **147 automated tests** (`tests/`), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
+- **1,135 automated tests** (`tests/`; `python -m pytest` on 27 Dec 2026: 1,129 passed, 6 skipped, 0 failed), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, the Ask the data question bank, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
 - **Pandas vs SQL**: key numbers are computed twice, once in Python and once in a separate DuckDB SQL file, and must match exactly.
 - **Reconciliations**: raw rows, cost pools and scenario baselines must add up across stages.
 - **Re-run on a second machine**: every stage was run on the analyst's own PC with the pinned versions and produced identical output.

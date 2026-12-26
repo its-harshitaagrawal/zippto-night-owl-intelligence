@@ -111,9 +111,10 @@ def overview():
         rows.append([f"<b>{c}</b>", f'<span class="no-label">{r["recommendation"]}</span>',
                      pct(r["share_of_break_even"], 0), _m(r["forecast_night_cm_4wk"], 0),
                      str(r["reason"]).replace("Rs ", "₹")])
-    T.table(rows, ["City", "Call", "Of break-even", "Night CM, next 4 weeks (forecast)", "Why"], numeric=(2, 3))
+    T.table(rows, ["City", "Call", "Of break-even", "Night CM, 23 Nov – 20 Dec (forecast)", "Why"], numeric=(2, 3))
     T.note("Calls come from the Stage 10 decision rules (unchanged). EXIT CANDIDATE means a decision to take, "
-           "not a decision taken. Forecast = Stage 8, weeks 17–20, if nothing changes.")
+           "not a decision taken. Forecast = Stage 8, weeks 17–20 (23 Nov – 20 Dec 2026, based on data up to "
+           "22 Nov 2026), if nothing changes.")
 
 
 def _waterfall(row, name, height=330):
@@ -168,8 +169,21 @@ def night_vs_day():
     with c1:
         st.markdown("### Side by side")
         T.table(rows, ["", "Night", "Day"], numeric=(1, 2))
-        T.note("On-time means delivered within the promise: 15 minutes at night, 10 minutes by day, so the two "
-               "rates measure different promises.")
+        T.note("Night orders have a 15-minute delivery promise; day orders have a 10-minute delivery promise. "
+               "So the on-time rates above measure different promises and should not be compared directly.")
+        b = D.on_time_benchmark(cities=f.cities, groups=f.groups)
+        if {"night", "day"} <= set(b.index):
+            st.markdown("### Common 10-minute benchmark")
+            T.table([["Delivered within its own promise", f"{pct(b.loc['night', 'on_time_rate'])} (15 min)",
+                      f"{pct(b.loc['day', 'on_time_rate'])} (10 min)"],
+                     ["<b>Delivered within 10 minutes</b>", f"<b>{pct(b.loc['night', 'within_10_rate'])}</b>",
+                      f"<b>{pct(b.loc['day', 'within_10_rate'])}</b>"],
+                     ["Average delivery time", f"{b.loc['night', 'avg_minutes']:.1f} min",
+                      f"{b.loc['day', 'avg_minutes']:.1f} min"]],
+                    ["Since launch", "Night", "Day"], numeric=(1, 2))
+            T.note("A separate measure, not the approved on-time rate: the same 10-minute threshold for night and "
+                   "day. Always since launch (28 Sep – 22 Nov); follows the city and group filters, not the period "
+                   "filter. Source: reports/ontime/on_time_benchmark.csv.")
     with c2:
         st.markdown("### Orders by hour of day (IST)")
         w0, w1 = D.weeks_for(f.d0, f.d1)
@@ -352,3 +366,65 @@ def store_nights():
                  num((sn[sn.store_id == r.store_id].contribution_margin < 0).sum())]
                 for r in g.sort_values("avg", ascending=False).itertuples()]
         T.table(rows, ["Store", "City", "Nights", "Avg orders", "Break-even", "Losing nights"], numeric=(2, 3, 4, 5))
+
+    _drill_down(sn)
+
+
+def _drill_down(sn):
+    """City -> store -> store-night, from the same filtered store-night table."""
+    st.markdown("### Drill down: city → store → night")
+    T.lede("Pick a city, then one of its stores, then one night, to see where that night's money went.")
+    cities = [c for c in D.CITIES if c in set(sn.city)]
+    c1, c2, c3 = st.columns(3, gap="medium")
+    with c1:
+        city = st.selectbox("City", cities, key="dd_city")
+    cs = sn[sn.city == city]
+    by_store = cs.groupby("store_id").agg(orders=("orders", "sum"), nights=("orders", "size"),
+                                          cm=("contribution_margin", "sum"),
+                                          margin=("margin_before_store_cost", "sum"))
+    by_store = by_store.sort_values("cm")
+    with c2:
+        store = st.selectbox("Store", list(by_store.index), key="dd_store",
+                             format_func=lambda s: f"{s} · {by_store.loc[s, 'nights']} nights · CM "
+                                                   f"{inr(by_store.loc[s, 'cm'])}")
+    ss = cs[cs.store_id == store].sort_values("date")
+    with c3:
+        dates = list(ss.date)
+        night = st.selectbox("Night", dates, index=len(dates) - 1, key="dd_night",
+                             format_func=lambda d: f"{d:%a %d %b} · {ss.loc[ss.date == d, 'orders'].iloc[0]} orders")
+
+    # level 1: the city's stores
+    T.table([[f"<b>{s}</b>" if s == store else s, num(r.nights), num(r.orders), f"{r.orders / r.nights:.1f}",
+              f"{D.STORE_NIGHT_COST / (r.margin / r.orders):.1f}",
+              f'<span class="{_cls(r.cm)}">{inr(r.cm)}</span>']
+             for s, r in by_store.iterrows()],
+            [f"{city} stores", "Nights", "Orders", "Orders per night", "Break-even orders", "Night CM"],
+            numeric=(1, 2, 3, 4, 5))
+
+    # level 2: the store, night by night
+    m = ss.margin_before_store_cost.sum() / ss.orders.sum()
+    be = D.STORE_NIGHT_COST / m
+    fig = go.Figure()
+    fig.add_bar(x=ss.date, y=ss.contribution_margin,
+                marker_color=[T.LOSS if v < 0 else T.ACCENT for v in ss.contribution_margin],
+                marker_line=dict(color=T.INK, width=[2 if d == night else 0 for d in ss.date]),
+                customdata=ss.orders, hovertemplate="%{x|%a %d %b}<br>%{customdata} orders · CM ₹%{y:,.0f}<extra></extra>")
+    _hline0(fig)
+    st.markdown(f"### {store}, night by night")
+    T.chart(fig, 260, showlegend=False, bargap=0.2, yaxis=dict(title="Night CM", tickprefix="₹"),
+            xaxis=dict(showgrid=False))
+    lost = (ss.contribution_margin < 0).sum()
+    T.note(f"{store} lost money on {lost} of its {len(ss)} nights in this period. At {inr(m, 2)} margin per order "
+           f"before the store cost, it needs {be:.1f} orders a night to break even; it averaged "
+           f"{ss.orders.mean():.1f} (busiest {ss.orders.max()}). The outlined bar is the night you picked.")
+
+    # level 3: one store-night, rupee by rupee
+    r = ss[ss.date == night].iloc[0]
+    st.markdown(f"### {store}, {night:%A %d %b %Y}: {r.orders} orders")
+    T.bridge([("Net revenue", r.net_revenue, "start"), ("Rider", -r.rider_cost, "step"),
+              ("Packaging", -r.packaging_cost, "step"), ("Refund<br>loss", -r.refund_margin_loss, "step"),
+              ("Store-night<br>cost", -r.store_night_cost, "step"),
+              ("Contribution<br>margin", r.contribution_margin, "total")], 320, ytitle="₹ this night", text_d=0)
+    T.note("Totals for the whole store-night, from the aggregated public file (no order-level data). Net revenue "
+           "is goods margin plus delivery fee; refund loss is 22% of refunds; the store-night cost is the flat "
+           f"{inr(D.STORE_NIGHT_COST)} from the cost sheet.")
