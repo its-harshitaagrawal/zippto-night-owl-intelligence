@@ -18,7 +18,8 @@ PUB = ROOT / "data" / "public"
 DB = ROOT / "data" / "model" / "night_owl.duckdb"
 REP = ROOT / "reports"
 EXPECTED_FILES = {"orders_daily.csv", "orders_hourly.csv", "store_nights.csv", "experiment_groups.csv", "manifest.json",
-                  "repeat_rate.csv"}  # 27 Dec: customer counts for the filterable repeat rate (src/build_repeat_rate.py)
+                  "repeat_rate.csv",  # 27 Dec: customer counts for the filterable repeat rate (src/build_repeat_rate.py)
+                  "orders_band.csv"}  # 27 Dec: city x week x hour band x group (src/build_orders_band.py)
 MIN_ORDERS = 10
 private = pytest.mark.skipif(not DB.exists(), reason="private database not present (public clone)")
 

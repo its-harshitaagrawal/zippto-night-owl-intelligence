@@ -9,7 +9,7 @@
 8,Financial calculations,"net revenue and CM recomputed for all 316,981 orders from cost_sheet.json; largest difference (₹)",< 0.01; night CM/order −24.36,0.000000; -24.36,PASS
 9,Zero-order store-night costs,"calendar = night stores x 56 nights; cost pool = 896 x ₹2,300; all cost reaches the P&L","896; ₹20,60,800","896 (16 x 56), 0 zero-order nights; ₹2,060,800 pool, ₹2,060,800 allocated",PASS
 10,SQL/Python reconciliation,Stage 5 values where SQL and Python agree,32 of 32,32 of 32,PASS
-11,Experiment assignment integrity,"one row per customer, 2 groups; night fee matches group (wrong fees)","42000 unique, 2 groups, 0","42000 rows/42000 customers, 2 groups {'free_delivery': 21098, 'control': 20902}, 0",PASS
+11,Experiment assignment integrity,"one row per customer, 2 groups; night fee matches group (wrong fees)","42000 unique, 2 groups, 0","42000 rows/42000 customers, 2 groups {'control': 20902, 'free_delivery': 21098}, 0",PASS
 12,Statistical calculations,night orders per assigned user: lift and Welch 95% CI recomputed vs Stage 6,"lift 0.1485, diff 0.0966","lift 0.1485, diff 0.0966 (CI 0.0670 to 0.1262)",PASS
 13,Dashboard metrics,"dashboard KPIs (all cities, weeks 9-16) = audit values","29,343 orders; -24.36; 795 of 896","29,343 orders; -24.36; 795 of 896",PASS
 14,Forecast validation,chosen method has the lowest backtest WAPE; Stage 10 baseline = Stage 8 forecast,"Average of last 7 nights; 14,152; −3,81,421","Average of last 7 nights (7.27%, chosen=True); 14,152 = 14,152; -381,421 = -381,421",PASS

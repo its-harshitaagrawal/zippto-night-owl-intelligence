@@ -81,10 +81,12 @@ def hourly(cities=CITIES, w0=9, w1=16, slots=("night", "day")):
 HOUR_BANDS = {"00–02": range(0, 2), "02–04": range(2, 4), "04–11": range(4, 11), "11–17": range(11, 17), "17–24": range(17, 24)}
 
 
-def band_totals(cities=CITIES, w0=9, w1=16, bands=tuple(HOUR_BANDS)):
-    """Totals by hour band from the hourly table (whole weeks, both experiment groups), per-order rates from sums."""
-    h = hourly(cities=cities, w0=w0, w1=w1).copy()
-    h["band"] = h["hour"].map({hr: b for b, r in HOUR_BANDS.items() for hr in r})
+def band_totals(cities=CITIES, w0=9, w1=16, bands=tuple(HOUR_BANDS), groups=GROUPS):
+    """Totals by hour band and experiment group (orders_band.csv: city x week x band x group, whole weeks),
+    per-order rates from sums."""
+    h = public("orders_band").copy()
+    h["band"] = h["band"].str.replace("-", "–")
+    h = h[h["city"].isin(list(cities)) & h["week"].between(w0, w1) & h["experiment_group"].isin(list(groups))]
     t = totals(h[h["band"].isin(list(bands))], "band").reindex([b for b in HOUR_BANDS if b in bands])
     t[SUMS] = t[SUMS].fillna(0.0)          # a band with no orders (e.g. 04–06 has none): zero, not missing
     return t

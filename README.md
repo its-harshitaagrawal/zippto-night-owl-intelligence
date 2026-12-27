@@ -30,6 +30,7 @@ Night delivery, as run today, **loses money**: −₹24.36 contribution margin p
 | 10. Decision engine | City labels, operations simulator, customer value, safe "Ask Night Owl" SQL questions, executive scorecard | `src/decision_engine.py`, `sql/stage10_*.sql`, `docs/stage10_decision_engine.md` |
 | 11. CFO memo | The recommendation, evidence and risks on one page | `docs/cfo_memo.md` |
 | 12. AI judgment | How AI was used, how its work was checked, and real mistakes it made | `docs/ai_judgment.md`, `src/spot_check.py` |
+| 13. Public safety check | Checks the repository before a public push | `src/check_public_safe.py` |
 | 14. Report | Cover-to-appendix PDF report of the whole project | `reports/zippto_night_owl_report.pdf` |
 | Public data | Aggregated, identifier-free tables that the live dashboard reads, rebuilt from the private model and reconciled to it by tests | `src/build_public_data.py`, `data/public/`, `tests/test_public_data.py` |
 | 15. QA audit | The 15 final checks, re-tested from the raw files; all pass | `src/qa_audit.py`, `docs/qa_checklist.md`, `reports/stage15/qa_results.csv` |
@@ -86,7 +87,7 @@ Type a question in plain English, for example "Which city loses the most per nig
 
 ## How the results were checked
 
-- **1,152 automated tests** (`tests/`; `python -m pytest` on 27 Dec 2026: 1,146 passed, 6 skipped, 0 failed), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, the Ask the data question bank, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
+- **1,160 automated tests** (`tests/`; `python -m pytest` on 27 Dec 2026: 1,154 passed, 6 skipped, 0 failed), covering cleaning rules, the model, every stage's outputs, the public tables (every cell rebuilt from the private model), every dashboard section and filter, all ten simulator scenarios, the Ask the data question bank, and the final 15-point QA audit ([docs/qa_checklist.md](docs/qa_checklist.md)).
 - **Pandas vs SQL**: key numbers are computed twice, once in Python and once in a separate DuckDB SQL file, and must match exactly.
 - **Reconciliations**: raw rows, cost pools and scenario baselines must add up across stages.
 - **Re-run on a second machine**: every stage was run on the analyst's own PC with the pinned versions and produced identical output.

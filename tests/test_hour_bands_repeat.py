@@ -173,3 +173,75 @@ def test_night_vs_day_band_filter_runs(at):
     at.run()
     t = _text(at)
     assert not at.exception and "By hour band" in t and "Hour bands shown: 00–02, 17–24" in t
+
+
+# ----------------------------------------------------------------------------- 27 Dec: band x group, GMV, on-time
+OB = pd.read_csv(ROOT / "data" / "public" / "orders_band.csv")
+
+
+def test_orders_band_adds_up_to_the_hourly_table():
+    h = D.public("orders_hourly").copy()
+    h["band"] = h["hour"].map({hr: b.replace("–", "-") for b, r in F.BANDS.items() for hr in r})
+    a = h.groupby(["city", "week", "band"])[["orders", "gmv", "on_time_orders", "contribution_margin"]].sum()
+    b = OB.groupby(["city", "week", "band"])[["orders", "gmv", "on_time_orders", "contribution_margin"]].sum()
+    assert (a.index == b.index).all()
+    assert ((a - b).abs().max() < 0.01).all()
+
+
+def test_orders_band_is_safe_to_publish():
+    assert not [c for c in OB.columns if c.endswith("_id")]
+    assert (OB[~OB.suppressed].orders >= 10).all()
+    assert OB.groupby(["city", "week", "band", "experiment_group"]).size().max() == 1
+
+
+def test_band_table_follows_the_experiment_group_filter():
+    both = D.band_totals(w0=9, w1=16)
+    ctl = D.band_totals(w0=9, w1=16, groups=["control"])
+    free = D.band_totals(w0=9, w1=16, groups=["free_delivery"])
+    for col in ("orders", "gmv", "on_time_orders", "contribution_margin"):
+        assert (ctl[col] + free[col] - both[col]).abs().max() < 0.01
+    daily = D.totals(D.daily(groups=["control"], slots=("night",)), "slot").loc["night"]
+    assert ctl.loc[["00–02", "02–04"], "orders"].sum() == daily["orders"]
+    assert ctl.loc[["00–02", "02–04"], "contribution_margin"].sum() == pytest.approx(daily["contribution_margin"])
+
+
+def test_band_gmv_and_on_time_rate():
+    b = D.band_totals(w0=9, w1=16)
+    assert b.loc[["00–02", "02–04"], "gmv"].sum() == pytest.approx(D.slot_totals().loc["night", "gmv"])
+    night = D.slot_totals().loc["night"]
+    on = b.loc[["00–02", "02–04"], "on_time_orders"].sum() / b.loc[["00–02", "02–04"], "orders"].sum()
+    assert on == pytest.approx(night["on_time_rate"])
+
+
+@private
+def test_orders_band_matches_private_model():
+    import duckdb
+    con = duckdb.connect(str(DB), read_only=True)
+    p = con.sql("""select experiment_group, count(*) n, sum(gmv) g, count(*) filter (where is_on_time) ot
+                   from fact_orders where city = 'Hyderabad' and week = 14 and ist_hour between 2 and 3
+                   group by 1 order by 1""").fetchall()
+    r = OB[(OB.city == "Hyderabad") & (OB.week == 14) & (OB.band == "02-04")].sort_values("experiment_group")
+    for (g, n, gmv, ot), (_, row) in zip(p, r.iterrows()):
+        assert row.experiment_group == g and int(row.orders) == n and int(row.on_time_orders) == ot
+        assert row.gmv == pytest.approx(gmv, abs=0.01)
+
+
+def test_night_vs_day_band_table_shows_gmv_on_time_and_group(at):
+    at.session_state["_page"] = "nvd"
+    at.session_state["f_groups"] = ["control"]
+    at.run()
+    t = _text(at)
+    assert not at.exception and "GMV" in t and "On time" in t and "Control (₹25 fee) group only" in t
+
+
+def test_overview_says_where_to_filter():
+    src = SRC.replace('(views_e_h.customers if page == "customers" else views_a_d.night_vs_day)()', "views_a_d.overview()")
+    at = AppTest.from_string(src, default_timeout=120).run()
+    t = _text(at)
+    assert not at.exception and "Where to filter" in t and "Night vs day" in t
+
+
+def test_readme_report_page_count_matches_the_pdf():
+    import re
+    pages = len(re.findall(rb"/Type\s*/Page[^s]", (ROOT / "reports" / "zippto_night_owl_report.pdf").read_bytes()))
+    assert f"PDF, {pages} pages" in (ROOT / "README.md").read_text(encoding="utf-8")

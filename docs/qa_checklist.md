@@ -1,6 +1,6 @@
 # Stage 15: final quality-assurance checklist
 
-Analyst: Harshita Agrawal. Run: `python src/qa_audit.py` (results saved to `reports/stage15/qa_results.csv`). `tests/test_qa.py` fails the test suite if any of the 15 checks fails, so the audit re-runs with every `python -m pytest` (1,152 tests: 1,146 passed, 6 skipped, 0 failed on 27 Dec 2026).
+Analyst: Harshita Agrawal. Run: `python src/qa_audit.py` (results saved to `reports/stage15/qa_results.csv`). `tests/test_qa.py` fails the test suite if any of the 15 checks fails, so the audit re-runs with every `python -m pytest` (1,160 tests: 1,154 passed, 6 skipped, 0 failed on 27 Dec 2026).
 
 **How this audit differs from the earlier tests.** Wherever possible, each check recomputes the result from the **raw files** or by a **different calculation** from the one that produced it. Examples: delivered orders are recounted straight from `orders.csv`; every order's contribution margin is recomputed from `cost_sheet.json` and `cost_rider_by_hour.csv`; the experiment lift and confidence interval are recomputed with a fresh query and compared with Stage 6.
 

@@ -40,7 +40,14 @@ def _empty_night(f):
 
 
 # =============================================================================== A. Overview
+OVERVIEW_FILTER_NOTE = ("This overview is fixed: all cities, since launch, both experiment groups. To filter by city, "
+                        "period, experiment group or hour band, use the sidebar on <b>Night vs day</b>, <b>Cities</b> or "
+                        "<b>Store-nights</b>; <b>Customers</b> has a filterable repeat rate, and <b>Ask the data</b> takes "
+                        "filters in the question.")
+
+
 def overview():
+    st.sidebar.html(f'<div class="no-kicker" style="margin-top:0">Filters</div><div class="no-note">{OVERVIEW_FILTER_NOTE}</div>')
     T.masthead("Data 3 Aug – 22 Nov 2026 · night delivery launched 28 Sep 2026 · figures since launch unless stated")
     T.kicker("A · Executive overview")
     s = D.slot_totals()                                         # all cities, since launch, both groups
@@ -58,6 +65,7 @@ def overview():
            f"its share of the fixed store cost, while each day order earned <b>{inr(d['cm_per_order'], 2)}</b>. "
            f"A night store needs about <b>{be:.0f} orders</b> a night to cover its {inr(D.STORE_NIGHT_COST)} cost; "
            f"it averaged <b>{per_sn:.1f}</b>. Free delivery added orders but cost more margin than it brought in.")
+    T.note("<b>Where to filter:</b> " + OVERVIEW_FILTER_NOTE)
 
     T.figures([
         ("Delivered orders", num(all_orders), f"all 16 weeks · {num(s['orders'].sum())} since launch"),
@@ -130,8 +138,9 @@ def _waterfall(row, name, height=330):
 def night_vs_day():
     f = F.sidebar(uses=("city", "period", "group", "band"),
                   note="This section always compares night with day, so the time-of-day filter is not used. "
-                       "The hour-band filter applies to the hourly chart and the hour-band table: these are by whole "
-                       "weeks and cannot be split by experiment group.")
+                       "The hour-band filter applies to the hourly chart and the hour-band table, both by whole weeks. "
+                       "The hour-band table follows the experiment-group filter; the hourly chart always shows both "
+                       "groups.")
     F.require(f, ("cities", "groups"))
     T.masthead(f"{', '.join(f.cities) if len(f.cities) < 4 else 'All cities'} · {f.period_label}")
     T.kicker("B · Night vs day")
@@ -202,8 +211,6 @@ def night_vs_day():
                f". No orders at all between 04:00 and 06:00 IST. Both experiment groups."
                + ("" if len(f.bands) == len(F.BANDS) else f" Hour bands shown: {', '.join(f.bands)}."))
 
-        _hour_band_table(f, w0, w1)
-
         st.markdown("### Margin per order, week by week")
         w = D.totals(D.daily(cities=f.cities, d0=f.d0, d1=f.d1, groups=f.groups), ["week", "slot"]).reset_index()
         fig = go.Figure()
@@ -214,6 +221,7 @@ def night_vs_day():
                             hovertemplate=name + " · week %{x}<br>₹%{y:,.2f} per order<extra></extra>")
         _hline0(fig)
         T.chart(fig, 280, xaxis=dict(title="Week", dtick=1), yaxis=dict(title="₹ per order", tickprefix="₹"))
+    _hour_band_table(f, *D.weeks_for(f.d0, f.d1))          # full width: 11 columns
 
 
 def _hour_band_table(f, w0, w1):
@@ -221,19 +229,24 @@ def _hour_band_table(f, w0, w1):
     if not f.bands:
         T.note("Pick at least one hour band in the filters on the left.")
         return
-    b = D.band_totals(cities=f.cities, w0=w0, w1=w1, bands=f.bands)
-    allb = D.band_totals(cities=f.cities, w0=w0, w1=w1)
+    b = D.band_totals(cities=f.cities, w0=w0, w1=w1, bands=f.bands, groups=f.groups)
+    allb = D.band_totals(cities=f.cities, w0=w0, w1=w1, groups=f.groups)
     total = allb["orders"].sum()
     rows = [[f'<b style="white-space:nowrap">{band}</b>', num(r["orders"]), pct(r["orders"] / total, 1) if total else "n/a",
-             inr(r["aov"], 2) if r["orders"] else "n/a", inr(r["net_revenue_per_order"], 2) if r["orders"] else "n/a",
+             lakh(r["gmv"]), inr(r["aov"], 2) if r["orders"] else "n/a",
+             inr(r["net_revenue_per_order"], 2) if r["orders"] else "n/a",
              inr(r["rider_per_order"], 2) if r["orders"] else "n/a", inr(r["store_per_order"], 2) if r["orders"] else "n/a",
-             _m(r["cm_per_order"], 2) if r["orders"] else "n/a", _m(r["contribution_margin"], 0)]
+             _m(r["cm_per_order"], 2) if r["orders"] else "n/a", _m(r["contribution_margin"], 0),
+             pct(r["on_time_rate"], 1) if r["orders"] else "n/a"]
             for band, r in b.iterrows()]
-    T.table(rows, ["Band", "Orders", "Share of orders", "Order value", "Net revenue / order", "Rider / order",
-                   "Store cost / order", "CM / order", "Total CM"], numeric=tuple(range(1, 9)))
-    T.note(f"Weeks {w0}–{w1}, both experiment groups, approved definitions (per-order values = band totals ÷ band "
+    T.table(rows, ["Band", "Orders", "Share of orders", "GMV", "Order value", "Net revenue / order", "Rider / order",
+                   "Store cost / order", "CM / order", "Total CM", "On time"], numeric=tuple(range(1, 11)))
+    grp = "both experiment groups" if len(f.groups) == 2 else D.GROUP_LABEL[f.groups[0]] + " group only"
+    T.note(f"Weeks {w0}–{w1}, {grp}, approved definitions (per-order values = band totals ÷ band "
            "orders). 00–02 and 02–04 are the night slot and carry the ₹2,300 store-night cost; day bands carry none. "
-           "04–11 has no orders before 06:00. Share of orders is out of all five bands.")
+           "04–11 has no orders before 06:00. Share of orders is out of all five bands. GMV is before discounts and "
+           "refunds. On time = delivered within the order's own promise (15 min at night, 10 min by day), so night and "
+           "day rates measure different promises.")
 
 
 # =============================================================================== C. Cities
