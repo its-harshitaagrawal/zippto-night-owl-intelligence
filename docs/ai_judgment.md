@@ -87,6 +87,7 @@ The script printed the same order and inputs on my PC (25 Dec 2026). I then work
 **What it is.** A page where you type a question in plain English. The AI wrote a rule-based parser (`dashboard/ask_engine.py`) that maps each question to one approved calculation: a fixed, read-only query over the published aggregates (`dashboard/ask_sql.py`) or the decision simulator. No language model runs inside the app, nothing writes free SQL, and no number comes from generated text. Every answer says whether it is an observed result, a measured experimental result, a simulation (with its assumptions) or unavailable, and shows how it was calculated.
 
 **How it was checked.**
+
 - A bank of 355 questions (`tests/ask_bank.py`) checks each answer's route, filters and numbers against an independent pandas calculation. 129 of them are also reconciled against the private model. Report: `reports/ask/test_report.md`.
 - I kept asking fresh questions the AI had not seen. On first try, the AI's version got many of them wrong or weak: 15 of 30, 13 of 30 and 10 of 20 in the first three rounds, and 11 of 30 and 10 of 25 in two later rounds. Every one found was fixed and added as a test. So the bank passing does not prove that new wording will always be read correctly.
 
